@@ -219,31 +219,32 @@ void main() {
     expect(find.text('Recent inspections'), findsOneWidget);
   });
 
-  testWidgets('Navigation switches across Inspect, Hazards, and Guide tabs', (
-    tester,
-  ) async {
-    final store = await buildStore();
-    await tester.pumpWidget(
-      PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'Navigation switches across Home, Inspection, Reports, and Profile',
+    (tester) async {
+      final store = await buildStore();
+      await tester.pumpWidget(
+        PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Inspect'));
-    await tester.pumpAndSettle();
-    expect(find.text('Inspect Equipment'), findsOneWidget);
-    expect(find.text('1. Playground site'), findsOneWidget);
+      await tester.tap(find.text('Inspection'));
+      await tester.pumpAndSettle();
+      expect(find.text('Inspect Equipment'), findsOneWidget);
+      expect(find.text('1. Playground site'), findsOneWidget);
 
-    await tester.tap(find.text('Hazards'));
-    await tester.pumpAndSettle();
-    expect(find.text('Hazard Tracker'), findsOneWidget);
-    expect(find.text('Report Hazard'), findsOneWidget);
+      await tester.tap(find.text('Reports'));
+      await tester.pumpAndSettle();
+      expect(find.text('Reports'), findsWidgets);
+      expect(find.text('Report Hazard'), findsOneWidget);
 
-    await tester.tap(find.text('Guide'));
-    await tester.pumpAndSettle();
-    expect(find.text('Safety Guide & Tools'), findsOneWidget);
-    expect(find.text('Surfacing Depth Checker'), findsOneWidget);
-    expect(find.text('Head Entrapment Gap Checker'), findsOneWidget);
-  });
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+      expect(find.text('Profile'), findsWidgets);
+      expect(find.text('Safety guide & calculators'), findsOneWidget);
+      expect(find.text('Managed playgrounds'), findsOneWidget);
+    },
+  );
 
   testWidgets('User can mark checklist items as Pass and save inspection', (
     tester,
@@ -256,7 +257,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Inspect'));
+    await tester.tap(find.text('Inspection'));
     await tester.pumpAndSettle();
 
     final inspectScroll = find.descendant(
@@ -287,7 +288,7 @@ void main() {
     expect(find.text('Inspection Report'), findsOneWidget);
   });
 
-  testWidgets('Hazards tab filters and searches reported issues', (
+  testWidgets('Reports tab filters and searches reported hazards', (
     tester,
   ) async {
     final store = await buildStore();
@@ -296,7 +297,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Hazards'));
+    await tester.tap(find.text('Reports'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'gate');

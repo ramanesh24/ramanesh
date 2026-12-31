@@ -9,9 +9,14 @@ import '../widgets/report_dialog.dart';
 import '../widgets/safety_badges.dart';
 
 class HazardsScreen extends StatefulWidget {
-  const HazardsScreen({super.key, required this.store});
+  const HazardsScreen({
+    super.key,
+    required this.store,
+    this.embedded = false,
+  });
 
   final SafetyStore store;
+  final bool embedded;
 
   @override
   State<HazardsScreen> createState() => _HazardsScreenState();
@@ -278,44 +283,51 @@ class _HazardsScreenState extends State<HazardsScreen> {
         label: const Text('Report Hazard'),
       ),
       body: SafeArea(
+        top: !widget.embedded,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 96),
+          padding: EdgeInsets.fromLTRB(
+            18,
+            widget.embedded ? 6 : 14,
+            18,
+            96,
+          ),
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Hazard Tracker',
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
-                            ),
-                      ),
-                      Text(
-                        '${widget.store.openHazardCount} open · ${widget.store.resolvedHazardCount} resolved',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
+            if (!widget.embedded) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Hazard Tracker',
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.3,
+                              ),
                         ),
-                      ),
-                    ],
+                        Text(
+                          '${widget.store.openHazardCount} open · ${widget.store.resolvedHazardCount} resolved',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: scheme.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                IconButton.filledTonal(
-                  tooltip: 'Share open hazards report',
-                  onPressed: () => showSafetyReportDialog(
-                    context,
-                    title: 'Open Hazards Report',
-                    reportText: widget.store.formatOpenHazardsReport(),
+                  IconButton.filledTonal(
+                    tooltip: 'Share open hazards report',
+                    onPressed: () => showSafetyReportDialog(
+                      context,
+                      title: 'Open Hazards Report',
+                      reportText: widget.store.formatOpenHazardsReport(),
+                    ),
+                    icon: const Icon(Icons.share_outlined),
                   ),
-                  icon: const Icon(Icons.share_outlined),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
+                ],
+              ),
+              const SizedBox(height: 14),
+            ],
             TextField(
               controller: _searchController,
               onChanged: (v) => setState(() => _query = v),

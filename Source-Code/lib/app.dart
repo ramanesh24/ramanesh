@@ -2,13 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'models/models.dart';
 import 'screens/guide_screen.dart';
-import 'screens/hazards_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/inspect_screen.dart';
 import 'screens/inspection_detail_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/playgrounds_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/registration_screen.dart';
+import 'screens/reports_screen.dart';
 import 'screens/settings_sheet.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
@@ -93,6 +94,17 @@ class _PlaygroundLensAppState extends State<PlaygroundLensApp> {
     );
   }
 
+  void _openGuide() {
+    _navigatorKey.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (context) => Scaffold(
+          appBar: AppBar(title: const Text('Safety Guide & Tools')),
+          body: const GuideScreen(),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -153,8 +165,19 @@ class _PlaygroundLensAppState extends State<PlaygroundLensApp> {
                       _openInspection(record);
                     },
                   ),
-                  HazardsScreen(store: widget.store),
-                  const GuideScreen(),
+                  ReportsScreen(
+                    store: widget.store,
+                    onOpenInspection: _openInspection,
+                    onStartInspection: () => setState(() => _selectedIndex = 1),
+                  ),
+                  ProfileScreen(
+                    store: widget.store,
+                    onOpenPlaygrounds: _openPlaygrounds,
+                    onOpenGuide: _openGuide,
+                    onOpenLogin: _openLogin,
+                    onOpenRegister: _openRegistration,
+                    onShowWelcome: () => setState(() => _showingWelcome = true),
+                  ),
                 ],
               ),
               bottomNavigationBar: DecoratedBox(
@@ -178,25 +201,25 @@ class _PlaygroundLensAppState extends State<PlaygroundLensApp> {
                     const NavigationDestination(
                       icon: Icon(Icons.fact_check_outlined),
                       selectedIcon: Icon(Icons.fact_check_rounded),
-                      label: 'Inspect',
+                      label: 'Inspection',
                     ),
                     NavigationDestination(
                       icon: Badge.count(
                         count: openCount,
                         isLabelVisible: openCount > 0,
-                        child: const Icon(Icons.report_problem_outlined),
+                        child: const Icon(Icons.analytics_outlined),
                       ),
                       selectedIcon: Badge.count(
                         count: openCount,
                         isLabelVisible: openCount > 0,
-                        child: const Icon(Icons.report_problem_rounded),
+                        child: const Icon(Icons.analytics_rounded),
                       ),
-                      label: 'Hazards',
+                      label: 'Reports',
                     ),
                     const NavigationDestination(
-                      icon: Icon(Icons.menu_book_outlined),
-                      selectedIcon: Icon(Icons.menu_book_rounded),
-                      label: 'Guide',
+                      icon: Icon(Icons.person_outline_rounded),
+                      selectedIcon: Icon(Icons.person_rounded),
+                      label: 'Profile',
                     ),
                   ],
                 ),
