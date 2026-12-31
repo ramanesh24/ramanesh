@@ -65,11 +65,8 @@ void main() {
     await tester.tap(find.text('Login'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Inspector Login'), findsOneWidget);
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Your name (optional)'),
-      'Maya Patel',
-    );
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Forgot password?'), findsOneWidget);
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Email address'),
       'maya@park.org',
@@ -81,10 +78,39 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Login'));
     await tester.pumpAndSettle();
 
-    expect(store.inspectorName, 'Maya Patel');
+    expect(store.inspectorName, 'Maya');
     expect(store.accountEmail, 'maya@park.org');
     expect(store.hasCompletedOnboarding, isTrue);
     expect(find.text('Start Equipment Inspection'), findsOneWidget);
+  });
+
+  testWidgets('Login screen Forgot password opens reset dialog', (
+    tester,
+  ) async {
+    final store = await buildStore();
+    await tester.pumpWidget(
+      PlaygroundLensApp(store: store, showSplash: false, showWelcome: true),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email address'),
+      'alex@school.edu',
+    );
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Reset Password'), findsOneWidget);
+    await tester.tap(find.text('Send Reset Link'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Password reset requested for alex@school.edu'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Home dashboard displays PlaygroundLens branding and metrics', (
