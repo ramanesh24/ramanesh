@@ -14,6 +14,7 @@ class HazardReport {
     required this.severity,
     required this.status,
     this.photoPath,
+    this.extraPhotoPaths = const [],
     required this.reportedAt,
     this.resolvedAt,
     this.resolutionNote = '',
@@ -31,9 +32,15 @@ class HazardReport {
   final SafetySeverity severity;
   final HazardStatus status;
   final String? photoPath;
+  final List<String> extraPhotoPaths;
   final DateTime reportedAt;
   final DateTime? resolvedAt;
   final String resolutionNote;
+
+  List<String> get allPhotoPaths => [
+    if (photoPath != null && photoPath!.isNotEmpty) photoPath!,
+    ...extraPhotoPaths,
+  ];
 
   HazardReport copyWith({
     String? equipmentName,
@@ -45,6 +52,7 @@ class HazardReport {
     String? description,
     String? safetyObservations,
     String? photoPath,
+    List<String>? extraPhotoPaths,
     bool clearPhoto = false,
   }) {
     return HazardReport(
@@ -60,6 +68,9 @@ class HazardReport {
       severity: severity ?? this.severity,
       status: status ?? this.status,
       photoPath: clearPhoto ? null : (photoPath ?? this.photoPath),
+      extraPhotoPaths: clearPhoto
+          ? const []
+          : (extraPhotoPaths ?? this.extraPhotoPaths),
       reportedAt: reportedAt,
       resolvedAt: clearResolvedAt ? null : (resolvedAt ?? this.resolvedAt),
       resolutionNote: resolutionNote ?? this.resolutionNote,
@@ -79,12 +90,17 @@ class HazardReport {
     'severity': severity.name,
     'status': status.name,
     'photoPath': photoPath,
+    'extraPhotoPaths': extraPhotoPaths,
     'reportedAt': reportedAt.toIso8601String(),
     'resolvedAt': resolvedAt?.toIso8601String(),
     'resolutionNote': resolutionNote,
   };
 
   factory HazardReport.fromJson(Map<String, dynamic> json) {
+    final extras = (json['extraPhotoPaths'] as List<dynamic>? ?? [])
+        .whereType<String>()
+        .where((p) => p.isNotEmpty)
+        .toList();
     return HazardReport(
       id: json['id'] as String? ?? '',
       playgroundId: json['playgroundId'] as String? ?? '',
@@ -98,6 +114,7 @@ class HazardReport {
       severity: SafetySeverity.fromName(json['severity'] as String?),
       status: HazardStatus.fromName(json['status'] as String?),
       photoPath: json['photoPath'] as String?,
+      extraPhotoPaths: extras,
       reportedAt:
           DateTime.tryParse(json['reportedAt'] as String? ?? '') ??
           DateTime.now(),

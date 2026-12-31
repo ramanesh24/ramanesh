@@ -313,6 +313,7 @@ class SafetyStore extends ChangeNotifier {
     String safetyObservations = '',
     required SafetySeverity severity,
     String? photoPath,
+    List<String> extraPhotoPaths = const [],
   }) {
     final hazard = HazardReport(
       id: 'haz-${DateTime.now().microsecondsSinceEpoch}',
@@ -326,6 +327,7 @@ class SafetyStore extends ChangeNotifier {
       severity: severity,
       status: HazardStatus.open,
       photoPath: photoPath,
+      extraPhotoPaths: extraPhotoPaths,
       reportedAt: DateTime.now(),
     );
     _hazards.insert(0, hazard);

@@ -5,6 +5,7 @@ import '../services/safety_store.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/safety_badges.dart';
+import 'repair_request_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -363,11 +364,40 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    '${store.completedRepairCount} completed · ${store.pendingRepairCount} pending across ${store.playgrounds.length} playground${store.playgrounds.length == 1 ? '' : 's'}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${store.completedRepairCount} completed · ${store.pendingRepairCount} pending across ${store.playgrounds.length} playground${store.playgrounds.length == 1 ? '' : 's'}',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: scheme.onSurfaceVariant),
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () async {
+                          final ticket = await Navigator.push<HazardReport>(
+                            context,
+                            MaterialPageRoute<HazardReport>(
+                              builder: (_) => RepairRequestScreen(store: store),
+                            ),
+                          );
+                          if (ticket != null && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Submitted repair request for "${ticket.equipmentName}".',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.handyman_outlined, size: 16),
+                        label: const Text('Repair Request'),
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

@@ -8,6 +8,7 @@ import 'package:playgroundlens/screens/home_screen.dart';
 import 'package:playgroundlens/screens/inspect_screen.dart';
 import 'package:playgroundlens/screens/playground_details_screen.dart';
 import 'package:playgroundlens/screens/registration_screen.dart';
+import 'package:playgroundlens/screens/repair_request_screen.dart';
 import 'package:playgroundlens/screens/safety_inspection_screen.dart';
 import 'package:playgroundlens/services/safety_store.dart';
 import 'package:playgroundlens/widgets/safety_badges.dart';
@@ -554,6 +555,66 @@ void main() {
 
       expect(store.inspections.length, initialCount + 1);
       expect(find.text('Inspection Report'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Repair Request form submits ticket with playground details and photo buttons',
+    (tester) async {
+      final store = await buildStore();
+      final initialPending = store.pendingRepairCount;
+
+      await tester.pumpWidget(
+        PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Reports'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('New repair request'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Repair Request'), findsOneWidget);
+      expect(find.text('1. Playground details'), findsOneWidget);
+      expect(find.text('Northwood District'), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Equipment name'),
+        'West Bay Belt Swing',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Damage description'),
+        'Cracked rubber seat exposing metal core.',
+      );
+
+      final scroll = find.descendant(
+        of: find.byType(RepairRequestScreen),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(
+        find.text('3. Uploaded photos'),
+        250,
+        scrollable: scroll.first,
+      );
+      expect(find.text('Camera'), findsOneWidget);
+      expect(find.text('Gallery'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Submit Repair Request'),
+        250,
+        scrollable: scroll.first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Submit Repair Request'));
+      await tester.pumpAndSettle();
+
+      expect(store.pendingRepairCount, initialPending + 1);
+      expect(
+        store.openHazards.any(
+          (h) => h.title == 'Repair Request: West Bay Belt Swing',
+        ),
+        isTrue,
+      );
     },
   );
 }

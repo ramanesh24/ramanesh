@@ -6,6 +6,7 @@ import '../utils/formatters.dart';
 import '../widgets/report_dialog.dart';
 import '../widgets/safety_badges.dart';
 import 'hazards_screen.dart';
+import 'repair_request_screen.dart';
 
 enum _ReportsTab { hazards, inspections }
 
@@ -62,6 +63,30 @@ class _ReportsScreenState extends State<ReportsScreen> {
                           ],
                         ),
                       ),
+                      IconButton.filledTonal(
+                        tooltip: 'New repair request',
+                        onPressed: () async {
+                          final ticket = await Navigator.push<HazardReport>(
+                            context,
+                            MaterialPageRoute<HazardReport>(
+                              builder: (_) =>
+                                  RepairRequestScreen(store: widget.store),
+                            ),
+                          );
+                          if (ticket != null && context.mounted) {
+                            setState(() => _tab = _ReportsTab.hazards);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Submitted repair request for "${ticket.equipmentName}".',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.handyman_outlined),
+                      ),
+                      const SizedBox(width: 6),
                       IconButton.filledTonal(
                         tooltip: 'Share open hazards report',
                         onPressed: () => showSafetyReportDialog(

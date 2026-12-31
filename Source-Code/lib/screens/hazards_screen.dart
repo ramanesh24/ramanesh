@@ -358,6 +358,26 @@ class _HazardsScreenState extends State<HazardsScreen> {
                                   ),
                             ),
                           ],
+                          if (hazard.allPhotoPaths.length > 1) ...[
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: hazard.allPhotoPaths
+                                  .asMap()
+                                  .entries
+                                  .map(
+                                    (entry) => PhotoEvidencePreview(
+                                      path: entry.value,
+                                      width: 64,
+                                      height: 64,
+                                      viewerTitle:
+                                          'Damage photo ${entry.key + 1}',
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                          ],
                           if (hazard.safetyObservations.isNotEmpty) ...[
                             const SizedBox(height: 8),
                             Container(
