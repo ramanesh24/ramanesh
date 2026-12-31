@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/safety_badges.dart';
 import 'inspection_history_screen.dart';
+import 'notifications_screen.dart';
 import 'repair_request_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -63,6 +64,31 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              IconButton.filledTonal(
+                tooltip: 'Notifications',
+                onPressed: () {
+                  Navigator.push<void>(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => NotificationsScreen(
+                        store: store,
+                        onOpenReports: onOpenHazards,
+                      ),
+                    ),
+                  );
+                },
+                style: IconButton.styleFrom(
+                  backgroundColor: scheme.surfaceContainerLowest,
+                  foregroundColor: scheme.primary,
+                  side: BorderSide(color: palette.subtleBorder),
+                ),
+                icon: Badge.count(
+                  count: store.unreadNotificationCount,
+                  isLabelVisible: store.unreadNotificationCount > 0,
+                  child: const Icon(Icons.notifications_outlined, size: 20),
+                ),
+              ),
+              const SizedBox(width: 6),
               IconButton.filledTonal(
                 tooltip: 'Manage playgrounds',
                 onPressed: onOpenPlaygrounds,

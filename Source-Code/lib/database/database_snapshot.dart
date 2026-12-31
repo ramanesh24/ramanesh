@@ -8,6 +8,7 @@ class DatabaseSnapshot {
     required this.playgrounds,
     required this.inspections,
     required this.hazards,
+    this.notifications = const [],
     this.inspectorName = defaultInspectorName,
     this.themeMode = ThemeMode.system,
     this.hasCompletedOnboarding = false,
@@ -22,6 +23,7 @@ class DatabaseSnapshot {
   final List<PlaygroundSite> playgrounds;
   final List<InspectionRecord> inspections;
   final List<HazardReport> hazards;
+  final List<AppNotification> notifications;
   final String inspectorName;
   final ThemeMode themeMode;
   final bool hasCompletedOnboarding;
@@ -36,6 +38,7 @@ class DatabaseSnapshot {
     'playgrounds': playgrounds.map((p) => p.toJson()).toList(),
     'inspections': inspections.map((i) => i.toJson()).toList(),
     'hazards': hazards.map((h) => h.toJson()).toList(),
+    'notifications': notifications.map((n) => n.toJson()).toList(),
     'inspectorName': inspectorName,
     'themeMode': themeMode.name,
     'hasCompletedOnboarding': hasCompletedOnboarding,
@@ -61,6 +64,10 @@ class DatabaseSnapshot {
       hazards: (json['hazards'] as List<dynamic>? ?? [])
           .whereType<Map<String, dynamic>>()
           .map(HazardReport.fromJson)
+          .toList(),
+      notifications: (json['notifications'] as List<dynamic>? ?? [])
+          .whereType<Map<String, dynamic>>()
+          .map(AppNotification.fromJson)
           .toList(),
       inspectorName: (inspector != null && inspector.isNotEmpty)
           ? inspector

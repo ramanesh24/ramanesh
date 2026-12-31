@@ -16,6 +16,7 @@ class SafetyStore extends ChangeNotifier {
   List<PlaygroundSite> _playgrounds = [];
   List<InspectionRecord> _inspections = [];
   List<HazardReport> _hazards = [];
+  List<AppNotification> _notifications = [];
   String _inspectorName = DatabaseSnapshot.defaultInspectorName;
   ThemeMode _themeMode = ThemeMode.system;
   bool _hasCompletedOnboarding = false;
@@ -70,6 +71,15 @@ class SafetyStore extends ChangeNotifier {
       )
       .toList();
 
+  List<AppNotification> get notifications {
+    final copy = [..._notifications];
+    copy.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    return copy;
+  }
+
+  int get unreadNotificationCount =>
+      _notifications.where((n) => !n.isRead).length;
+
   int get openHazardCount => openHazards.length;
   int get inProgressRepairCount =>
       _hazards.where((h) => h.status == HazardStatus.inProgress).length;
@@ -123,6 +133,7 @@ class SafetyStore extends ChangeNotifier {
     _playgrounds = [...snapshot.playgrounds];
     _inspections = [...snapshot.inspections];
     _hazards = [...snapshot.hazards];
+    _notifications = [...snapshot.notifications];
     _inspectorName = snapshot.inspectorName;
     _themeMode = snapshot.themeMode;
     _hasCompletedOnboarding = snapshot.hasCompletedOnboarding;
@@ -136,6 +147,7 @@ class SafetyStore extends ChangeNotifier {
         playgrounds: _playgrounds,
         inspections: _inspections,
         hazards: _hazards,
+        notifications: _notifications,
         inspectorName: _inspectorName,
         themeMode: _themeMode,
         hasCompletedOnboarding: _hasCompletedOnboarding,
@@ -296,6 +308,15 @@ class SafetyStore extends ChangeNotifier {
           );
         }
       }
+      if (offset > 0) {
+        _pushNotification(
+          type: NotificationType.damageReport,
+          title: 'New damage report${offset == 1 ? '' : 's'}',
+          message:
+              '$offset equipment issue${offset == 1 ? '' : 's'} flagged during inspection.',
+          playgroundName: playground.name,
+        );
+      }
     }
 
     _persist();
@@ -336,6 +357,18 @@ class SafetyStore extends ChangeNotifier {
       reportedAt: DateTime.now(),
     );
     _hazards.insert(0, hazard);
+    _pushNotification(
+      type: hazard.isRepairRequest
+          ? NotificationType.pendingRepair
+          : NotificationType.damageReport,
+      title: hazard.isRepairRequest
+          ? 'New ${hazard.repairPriority.label} repair request'
+          : 'New damage report logged',
+      message: hazard.equipmentName.isNotEmpty
+          ? '${hazard.equipmentName} — ${hazard.description}'
+          : hazard.title,
+      playgroundName: playground.name,
+    );
     _persist();
     notifyListeners();
     return hazard;
@@ -348,18 +381,88 @@ class SafetyStore extends ChangeNotifier {
   }) {
     final idx = _hazards.indexWhere((h) => h.id == id);
     if (idx == -1) return;
+    final target = _hazards[idx];
     if (status == HazardStatus.resolved) {
-      _hazards[idx] = _hazards[idx].copyWith(
+      final note = resolutionNote?.trim() ?? target.resolutionNote;
+      _hazards[idx] = target.copyWith(
         status: HazardStatus.resolved,
         resolvedAt: DateTime.now(),
-        resolutionNote: resolutionNote?.trim() ?? _hazards[idx].resolutionNote,
+        resolutionNote: note,
+      );
+      _pushNotification(
+        type: NotificationType.completedMaintenance,
+        title: 'Maintenance completed',
+        message: note.isNotEmpty
+            ? '${target.title} — $note'
+            : '${target.title} marked as completed.',
+        playgroundName: target.playgroundName,
       );
     } else {
-      _hazards[idx] = _hazards[idx].copyWith(
+      _hazards[idx] = target.copyWith(
         status: status,
         clearResolvedAt: true,
       );
+      _pushNotification(
+        type: NotificationType.pendingRepair,
+        title: status == HazardStatus.inProgress
+            ? 'Repair in progress'
+            : 'Repair marked pending',
+        message: '${target.title} status updated to ${status.label}.',
+        playgroundName: target.playgroundName,
+      );
     }
+    _persist();
+    notifyListeners();
+  }
+
+  void _pushNotification({
+    required NotificationType type,
+    required String title,
+    required String message,
+    required String playgroundName,
+  }) {
+    _notifications.insert(
+      0,
+      AppNotification(
+        id: 'notif-${DateTime.now().microsecondsSinceEpoch}-${_notifications.length}',
+        type: type,
+        title: title,
+        message: message,
+        playgroundName: playgroundName,
+        timestamp: DateTime.now(),
+      ),
+    );
+  }
+
+  void markNotificationRead(String id) {
+    final idx = _notifications.indexWhere((n) => n.id == id);
+    if (idx == -1 || _notifications[idx].isRead) return;
+    _notifications[idx] = _notifications[idx].copyWith(isRead: true);
+    _persist();
+    notifyListeners();
+  }
+
+  void markAllNotificationsRead() {
+    var changed = false;
+    for (var i = 0; i < _notifications.length; i++) {
+      if (!_notifications[i].isRead) {
+        _notifications[i] = _notifications[i].copyWith(isRead: true);
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    _persist();
+    notifyListeners();
+  }
+
+  void deleteNotification(String id) {
+    _notifications.removeWhere((n) => n.id == id);
+    _persist();
+    notifyListeners();
+  }
+
+  void clearNotifications() {
+    _notifications.clear();
     _persist();
     notifyListeners();
   }

@@ -1,3 +1,4 @@
+export 'app_notification.dart';
 export 'guide_models.dart';
 export 'hazard_report.dart';
 export 'inspection_models.dart';

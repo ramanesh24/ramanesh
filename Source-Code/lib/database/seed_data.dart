@@ -8,8 +8,39 @@ abstract final class SeedData {
       playgrounds: playgrounds(reference),
       inspections: inspections(reference),
       hazards: hazards(reference),
+      notifications: notifications(reference),
     );
   }
+
+  static List<AppNotification> notifications(DateTime now) => [
+    AppNotification(
+      id: 'notif-301',
+      type: NotificationType.damageReport,
+      title: 'New damage report logged',
+      message: 'Worn S-hook on swing bay 2 flagged as Critical.',
+      playgroundName: 'Maple Grove Park',
+      timestamp: now.subtract(const Duration(hours: 2)),
+      isRead: false,
+    ),
+    AppNotification(
+      id: 'notif-302',
+      type: NotificationType.pendingRepair,
+      title: 'Pending repairs need attention',
+      message: '3 active repair items are awaiting completion across playgrounds.',
+      playgroundName: 'All Playgrounds',
+      timestamp: now.subtract(const Duration(hours: 6)),
+      isRead: false,
+    ),
+    AppNotification(
+      id: 'notif-303',
+      type: NotificationType.completedMaintenance,
+      title: 'Maintenance work completed',
+      message: 'Missing bolt cover on climber deck replaced and torque verified.',
+      playgroundName: 'Oakwood Elementary Yard',
+      timestamp: now.subtract(const Duration(days: 3)),
+      isRead: true,
+    ),
+  ];
 
   static List<PlaygroundSite> playgrounds(DateTime now) => [
     PlaygroundSite(

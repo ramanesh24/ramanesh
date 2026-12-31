@@ -232,6 +232,43 @@ void main() {
       expect(snapshot.playgrounds, isNotEmpty);
       expect(snapshot.inspections, isNotEmpty);
       expect(snapshot.hazards, isNotEmpty);
+      expect(snapshot.notifications, isNotEmpty);
+    });
+
+    test('Notifications emit for damage reports, pending repairs, and completions', () async {
+      final prefs = await SharedPreferences.getInstance();
+      final store = await SafetyStore.createWithPrefs(prefs);
+      final initialNotifs = store.notifications.length;
+
+      final site = store.playgrounds.first;
+      final hazard = store.addHazard(
+        playground: site,
+        category: EquipmentCategory.slide,
+        equipmentName: 'Red Chute',
+        title: 'Cracked slide edge',
+        description: 'Small fracture on sidewall.',
+        severity: SafetySeverity.high,
+      );
+      expect(store.notifications.length, initialNotifs + 1);
+      expect(
+        store.notifications.first.type,
+        NotificationType.damageReport,
+      );
+
+      store.updateHazardStatus(hazard.id, HazardStatus.inProgress);
+      expect(
+        store.notifications.first.type,
+        NotificationType.pendingRepair,
+      );
+
+      store.resolveHazard(hazard.id, resolutionNote: 'Patched cleanly');
+      expect(
+        store.notifications.first.type,
+        NotificationType.completedMaintenance,
+      );
+
+      store.markAllNotificationsRead();
+      expect(store.unreadNotificationCount, 0);
     });
   });
 }

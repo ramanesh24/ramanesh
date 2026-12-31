@@ -730,4 +730,28 @@ void main() {
     );
     expect(find.text('In Progress'), findsOneWidget);
   });
+
+  testWidgets('Notifications screen shows alerts and marks all as read', (
+    tester,
+  ) async {
+    final store = await buildStore();
+    await tester.pumpWidget(
+      PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
+    );
+    await tester.pumpAndSettle();
+
+    expect(store.unreadNotificationCount, greaterThan(0));
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('New damage report logged'), findsOneWidget);
+    expect(find.text('Pending repairs need attention'), findsOneWidget);
+    expect(find.text('Maintenance work completed'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Mark all read'));
+    await tester.pumpAndSettle();
+
+    expect(store.unreadNotificationCount, 0);
+    expect(find.text('Notifications'), findsOneWidget);
+  });
 }
