@@ -5,6 +5,7 @@ import '../services/safety_store.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/safety_badges.dart';
+import 'inspection_history_screen.dart';
 import 'repair_request_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -546,12 +547,20 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                '${store.inspections.length} total',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
+              TextButton(
+                onPressed: () {
+                  Navigator.push<void>(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => InspectionHistoryScreen(
+                        store: store,
+                        onOpenInspection: onOpenInspection,
+                        onStartInspection: onStartInspection,
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('View history'),
               ),
             ],
           ),

@@ -641,4 +641,32 @@ void main() {
       expect(ticket.severity, SafetySeverity.critical);
     },
   );
+
+  testWidgets(
+    'Inspection History displays previous inspections, dates, names, and condition',
+    (tester) async {
+      final store = await buildStore();
+      await tester.pumpWidget(
+        PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Reports'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('History (2)'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Maple Grove Park'), findsOneWidget);
+      expect(find.text('Oakwood Elementary Yard'), findsOneWidget);
+      expect(find.textContaining('Safe'), findsWidgets);
+      expect(find.textContaining('Needs Repair'), findsWidgets);
+      expect(find.textContaining('Damaged'), findsWidgets);
+
+      await tester.enterText(find.byType(TextField), 'oakwood');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Oakwood Elementary Yard'), findsOneWidget);
+      expect(find.text('Maple Grove Park'), findsNothing);
+    },
+  );
 }
