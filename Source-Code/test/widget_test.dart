@@ -8,6 +8,7 @@ import 'package:playgroundlens/screens/home_screen.dart';
 import 'package:playgroundlens/screens/inspect_screen.dart';
 import 'package:playgroundlens/screens/playground_details_screen.dart';
 import 'package:playgroundlens/screens/registration_screen.dart';
+import 'package:playgroundlens/screens/safety_inspection_screen.dart';
 import 'package:playgroundlens/services/safety_store.dart';
 import 'package:playgroundlens/widgets/safety_badges.dart';
 
@@ -496,6 +497,63 @@ void main() {
         find.text('Observations: Coned off landing zone until patched.'),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'Safety Inspection screen checks all 5 core hazard items and saves',
+    (tester) async {
+      final store = await buildStore();
+      final initialCount = store.inspections.length;
+
+      await tester.pumpWidget(
+        PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Inspection'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Start'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Safety Inspection'), findsOneWidget);
+      expect(find.text('5-Point Hazard Checks'), findsOneWidget);
+
+      final scroll = find.descendant(
+        of: find.byType(SafetyInspectionScreen),
+        matching: find.byType(Scrollable),
+      );
+      for (final label in [
+        'Sharp edges',
+        'Broken parts',
+        'Loose bolts',
+        'Damaged surfaces',
+        'Unsafe playground areas',
+      ]) {
+        await tester.scrollUntilVisible(
+          find.text(label),
+          220,
+          scrollable: scroll.first,
+        );
+        expect(find.text(label), findsOneWidget);
+      }
+
+      await tester.ensureVisible(find.text('Damaged').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Damaged').last);
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Save Safety Inspection'),
+        300,
+        scrollable: scroll.first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save Safety Inspection'));
+      await tester.pumpAndSettle();
+
+      expect(store.inspections.length, initialCount + 1);
+      expect(find.text('Inspection Report'), findsOneWidget);
     },
   );
 }

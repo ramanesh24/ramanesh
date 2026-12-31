@@ -8,6 +8,7 @@ import '../utils/formatters.dart';
 import '../widgets/photo_attachment_tile.dart';
 import '../widgets/safety_badges.dart';
 import 'playground_details_screen.dart';
+import 'safety_inspection_screen.dart';
 
 class InspectScreen extends StatefulWidget {
   const InspectScreen({
@@ -252,6 +253,68 @@ class _InspectScreenState extends State<InspectScreen> {
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 14),
+          Card(
+            color: scheme.primaryContainer.withValues(alpha: 0.5),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: scheme.primary,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.shield_outlined,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '5-Point Safety Inspection',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: scheme.onPrimaryContainer,
+                              ),
+                        ),
+                        Text(
+                          'Sharp edges, broken parts, loose bolts, surfaces & unsafe areas',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: scheme.onPrimaryContainer),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.tonal(
+                    onPressed: () async {
+                      final record = await Navigator.push<InspectionRecord>(
+                        context,
+                        MaterialPageRoute<InspectionRecord>(
+                          builder: (_) => SafetyInspectionScreen(
+                            store: widget.store,
+                            initialPlayground: activeSite,
+                          ),
+                        ),
+                      );
+                      if (record != null && mounted) {
+                        widget.onInspectionSaved(record);
+                      }
+                    },
+                    child: const Text('Start'),
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           Card(
