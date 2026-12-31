@@ -6,9 +6,11 @@ import 'screens/hazards_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/inspect_screen.dart';
 import 'screens/inspection_detail_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/playgrounds_screen.dart';
 import 'screens/settings_sheet.dart';
 import 'screens/splash_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'services/safety_store.dart';
 import 'theme/app_theme.dart';
 
@@ -17,10 +19,12 @@ class PlaygroundLensApp extends StatefulWidget {
     super.key,
     required this.store,
     this.showSplash = true,
+    this.showWelcome,
   });
 
   final SafetyStore store;
   final bool showSplash;
+  final bool? showWelcome;
 
   @override
   State<PlaygroundLensApp> createState() => _PlaygroundLensAppState();
@@ -30,6 +34,8 @@ class _PlaygroundLensAppState extends State<PlaygroundLensApp> {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   int _selectedIndex = 0;
   late bool _showingSplash = widget.showSplash;
+  late bool _showingWelcome =
+      widget.showWelcome ?? !widget.store.hasCompletedOnboarding;
 
   void _openInspection(InspectionRecord record) {
     _navigatorKey.currentState!.push(
@@ -37,6 +43,20 @@ class _PlaygroundLensAppState extends State<PlaygroundLensApp> {
         builder: (context) => InspectionDetailScreen(
           store: widget.store,
           record: record,
+        ),
+      ),
+    );
+  }
+
+  void _openLogin() {
+    _navigatorKey.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (context) => LoginScreen(
+          store: widget.store,
+          onAuthenticated: () {
+            _navigatorKey.currentState!.pop();
+            setState(() => _showingWelcome = false);
+          },
         ),
       ),
     );
@@ -74,6 +94,15 @@ class _PlaygroundLensAppState extends State<PlaygroundLensApp> {
                       if (mounted) setState(() => _showingSplash = false);
                     },
                   )
+                : _showingWelcome
+                ? WelcomeScreen(
+                    key: const ValueKey('welcome'),
+                    onGetStarted: () {
+                      widget.store.completeOnboarding();
+                      setState(() => _showingWelcome = false);
+                    },
+                    onLogin: _openLogin,
+                  )
                 : Builder(
                     key: const ValueKey('main_shell'),
                     builder: (scaffoldContext) => Scaffold(
@@ -86,8 +115,12 @@ class _PlaygroundLensAppState extends State<PlaygroundLensApp> {
                     onOpenHazards: () => setState(() => _selectedIndex = 2),
                     onOpenInspection: _openInspection,
                     onOpenPlaygrounds: _openPlaygrounds,
-                    onOpenSettings: () =>
-                        showSettingsSheet(scaffoldContext, widget.store),
+                    onOpenSettings: () => showSettingsSheet(
+                      scaffoldContext,
+                      widget.store,
+                      onShowWelcome: () =>
+                          setState(() => _showingWelcome = true),
+                    ),
                   ),
                   InspectScreen(
                     store: widget.store,

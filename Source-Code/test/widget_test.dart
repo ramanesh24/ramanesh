@@ -14,7 +14,7 @@ void main() {
     return SafetyStore.createWithPrefs(prefs);
   }
 
-  testWidgets('Splash screen shows logo, title, and transitions to Home', (
+  testWidgets('Splash screen transitions to Welcome screen on first launch', (
     tester,
   ) async {
     final store = await buildStore();
@@ -31,8 +31,60 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1600));
     await tester.pumpAndSettle();
 
+    expect(find.text('Keep Every Playground Safe for Kids'), findsOneWidget);
+    expect(find.text('Get Started'), findsOneWidget);
+    expect(find.text('Login'), findsOneWidget);
+  });
+
+  testWidgets('Welcome screen Get Started enters Home dashboard', (
+    tester,
+  ) async {
+    final store = await buildStore();
+    await tester.pumpWidget(
+      PlaygroundLensApp(store: store, showSplash: false, showWelcome: true),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Keep Every Playground Safe for Kids'), findsOneWidget);
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
+    expect(store.hasCompletedOnboarding, isTrue);
     expect(find.text('Start Equipment Inspection'), findsOneWidget);
-    expect(find.text('Needs attention'), findsOneWidget);
+  });
+
+  testWidgets('Welcome screen Login button opens login and signs in locally', (
+    tester,
+  ) async {
+    final store = await buildStore();
+    await tester.pumpWidget(
+      PlaygroundLensApp(store: store, showSplash: false, showWelcome: true),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Inspector Login'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Your name (optional)'),
+      'Maya Patel',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email address'),
+      'maya@park.org',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'safe1234',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Login'));
+    await tester.pumpAndSettle();
+
+    expect(store.inspectorName, 'Maya Patel');
+    expect(store.accountEmail, 'maya@park.org');
+    expect(store.hasCompletedOnboarding, isTrue);
+    expect(find.text('Start Equipment Inspection'), findsOneWidget);
   });
 
   testWidgets('Home dashboard displays PlaygroundLens branding and metrics', (
@@ -40,7 +92,7 @@ void main() {
   ) async {
     final store = await buildStore();
     await tester.pumpWidget(
-      PlaygroundLensApp(store: store, showSplash: false),
+      PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
     );
     await tester.pumpAndSettle();
 
@@ -61,7 +113,7 @@ void main() {
   ) async {
     final store = await buildStore();
     await tester.pumpWidget(
-      PlaygroundLensApp(store: store, showSplash: false),
+      PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
     );
     await tester.pumpAndSettle();
 
@@ -89,7 +141,7 @@ void main() {
     final initialCount = store.inspections.length;
 
     await tester.pumpWidget(
-      PlaygroundLensApp(store: store, showSplash: false),
+      PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
     );
     await tester.pumpAndSettle();
 
@@ -129,7 +181,7 @@ void main() {
   ) async {
     final store = await buildStore();
     await tester.pumpWidget(
-      PlaygroundLensApp(store: store, showSplash: false),
+      PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
     );
     await tester.pumpAndSettle();
 

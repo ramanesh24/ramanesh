@@ -10,6 +10,8 @@ class DatabaseSnapshot {
     required this.hazards,
     this.inspectorName = defaultInspectorName,
     this.themeMode = ThemeMode.system,
+    this.hasCompletedOnboarding = false,
+    this.accountEmail,
   });
 
   static const int currentSchemaVersion = 1;
@@ -21,6 +23,8 @@ class DatabaseSnapshot {
   final List<HazardReport> hazards;
   final String inspectorName;
   final ThemeMode themeMode;
+  final bool hasCompletedOnboarding;
+  final String? accountEmail;
 
   bool get isEmpty =>
       playgrounds.isEmpty && inspections.isEmpty && hazards.isEmpty;
@@ -32,6 +36,8 @@ class DatabaseSnapshot {
     'hazards': hazards.map((h) => h.toJson()).toList(),
     'inspectorName': inspectorName,
     'themeMode': themeMode.name,
+    'hasCompletedOnboarding': hasCompletedOnboarding,
+    'accountEmail': accountEmail,
   };
 
   factory DatabaseSnapshot.fromJson(Map<String, dynamic> json) {
@@ -60,6 +66,9 @@ class DatabaseSnapshot {
         (m) => m.name == themeString,
         orElse: () => ThemeMode.system,
       ),
+      hasCompletedOnboarding:
+          json['hasCompletedOnboarding'] as bool? ?? false,
+      accountEmail: json['accountEmail'] as String?,
     );
   }
 }

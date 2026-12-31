@@ -18,6 +18,8 @@ class SafetyStore extends ChangeNotifier {
   List<HazardReport> _hazards = [];
   String _inspectorName = DatabaseSnapshot.defaultInspectorName;
   ThemeMode _themeMode = ThemeMode.system;
+  bool _hasCompletedOnboarding = false;
+  String? _accountEmail;
 
   static Future<SafetyStore> create() async {
     final database = await LocalDatabase.open();
@@ -74,6 +76,8 @@ class SafetyStore extends ChangeNotifier {
 
   String get inspectorName => _inspectorName;
   ThemeMode get themeMode => _themeMode;
+  bool get hasCompletedOnboarding => _hasCompletedOnboarding;
+  String? get accountEmail => _accountEmail;
 
   PlaygroundSite? findPlayground(String id) {
     for (final site in _playgrounds) {
@@ -97,6 +101,8 @@ class SafetyStore extends ChangeNotifier {
     _hazards = [...snapshot.hazards];
     _inspectorName = snapshot.inspectorName;
     _themeMode = snapshot.themeMode;
+    _hasCompletedOnboarding = snapshot.hasCompletedOnboarding;
+    _accountEmail = snapshot.accountEmail;
   }
 
   Future<void> _persist() {
@@ -107,8 +113,33 @@ class SafetyStore extends ChangeNotifier {
         hazards: _hazards,
         inspectorName: _inspectorName,
         themeMode: _themeMode,
+        hasCompletedOnboarding: _hasCompletedOnboarding,
+        accountEmail: _accountEmail,
       ),
     );
+  }
+
+  void completeOnboarding() {
+    _hasCompletedOnboarding = true;
+    _persist();
+    notifyListeners();
+  }
+
+  void signInLocal({required String name, required String email}) {
+    final trimmedName = name.trim();
+    final trimmedEmail = email.trim();
+    if (trimmedName.isNotEmpty) {
+      _inspectorName = trimmedName;
+    } else if (trimmedEmail.contains('@')) {
+      final prefix = trimmedEmail.split('@').first;
+      if (prefix.isNotEmpty) {
+        _inspectorName = prefix[0].toUpperCase() + prefix.substring(1);
+      }
+    }
+    _accountEmail = trimmedEmail.isEmpty ? null : trimmedEmail;
+    _hasCompletedOnboarding = true;
+    _persist();
+    notifyListeners();
   }
 
   void setThemeMode(ThemeMode mode) {

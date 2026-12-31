@@ -3,7 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../services/safety_store.dart';
 import '../widgets/report_dialog.dart';
 
-Future<void> showSettingsSheet(BuildContext context, SafetyStore store) {
+Future<void> showSettingsSheet(
+  BuildContext context,
+  SafetyStore store, {
+  VoidCallback? onShowWelcome,
+}) {
   final nameCtrl = TextEditingController(text: store.inspectorName);
 
   return showModalBottomSheet<void>(
@@ -94,6 +98,26 @@ Future<void> showSettingsSheet(BuildContext context, SafetyStore store) {
                 ],
               ),
               const SizedBox(height: 16),
+              if (store.accountEmail != null) ...[
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.verified_user_outlined),
+                  title: Text(store.inspectorName),
+                  subtitle: Text(store.accountEmail!),
+                ),
+                const Divider(),
+              ],
+              if (onShowWelcome != null)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.waving_hand_outlined),
+                  title: const Text('View welcome page'),
+                  subtitle: const Text('Playground safety overview & login'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    onShowWelcome();
+                  },
+                ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.description_outlined),
