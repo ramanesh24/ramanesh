@@ -42,35 +42,106 @@ class _LensShieldPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
+    // 1. Protective safety shield outline (child safety symbol)
     final shieldPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.94)
+      ..color = Colors.white.withValues(alpha: 0.96)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = w * 0.068
+      ..strokeWidth = w * 0.062
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
     final shield = Path()
-      ..moveTo(w * 0.5, h * 0.17)
-      ..lineTo(w * 0.77, h * 0.27)
-      ..lineTo(w * 0.77, h * 0.5)
-      ..quadraticBezierTo(w * 0.77, h * 0.73, w * 0.5, h * 0.84)
-      ..quadraticBezierTo(w * 0.23, h * 0.73, w * 0.23, h * 0.5)
-      ..lineTo(w * 0.23, h * 0.27)
+      ..moveTo(w * 0.50, h * 0.14)
+      ..lineTo(w * 0.80, h * 0.25)
+      ..lineTo(w * 0.80, h * 0.50)
+      ..quadraticBezierTo(w * 0.80, h * 0.74, w * 0.50, h * 0.86)
+      ..quadraticBezierTo(w * 0.20, h * 0.74, w * 0.20, h * 0.50)
+      ..lineTo(w * 0.20, h * 0.25)
       ..close();
     canvas.drawPath(shield, shieldPaint);
 
-    final lensPaint = Paint()
-      ..color = const Color(0xFFFDE68A)
+    // 2. Playground slide & swing frame motif inside the shield
+    final equipmentPaint = Paint()
+      ..color = const Color(0xFFBAE6FD)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = w * 0.068
+      ..strokeWidth = w * 0.052
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    // Swing crossbar + angled left support + suspended swing
+    canvas.drawLine(
+      Offset(w * 0.30, h * 0.35),
+      Offset(w * 0.61, h * 0.35),
+      equipmentPaint,
+    );
+    canvas.drawLine(
+      Offset(w * 0.33, h * 0.35),
+      Offset(w * 0.29, h * 0.61),
+      equipmentPaint,
+    );
+    // Tiny swing rope & seat
+    canvas.drawLine(
+      Offset(w * 0.43, h * 0.35),
+      Offset(w * 0.43, h * 0.52),
+      equipmentPaint..strokeWidth = w * 0.036,
+    );
+    canvas.drawLine(
+      Offset(w * 0.38, h * 0.53),
+      Offset(w * 0.48, h * 0.53),
+      equipmentPaint..strokeWidth = w * 0.048,
+    );
+
+    // Curved slide silhouette arcing down-right
+    final slidePath = Path()
+      ..moveTo(w * 0.55, h * 0.35)
+      ..quadraticBezierTo(w * 0.58, h * 0.50, w * 0.71, h * 0.54);
+    canvas.drawPath(
+      slidePath,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.92)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * 0.050
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // 3. Inspection magnifying lens overlapping lower-center with soft blue backing
+    final lensCenter = Offset(w * 0.55, h * 0.58);
+    final lensRadius = w * 0.14;
+
+    canvas.drawCircle(
+      lensCenter,
+      lensRadius,
+      Paint()
+        ..color = const Color(0xFF1D4ED8)
+        ..style = PaintingStyle.fill,
+    );
+
+    final lensPaint = Paint()
+      ..color = const Color(0xFFFBBF24)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w * 0.060
       ..strokeCap = StrokeCap.round;
 
-    final center = Offset(w * 0.47, h * 0.48);
-    canvas.drawCircle(center, w * 0.125, lensPaint);
+    canvas.drawCircle(lensCenter, lensRadius, lensPaint);
     canvas.drawLine(
-      Offset(center.dx + w * 0.09, center.dy + h * 0.09),
-      Offset(w * 0.63, h * 0.64),
+      Offset(lensCenter.dx + w * 0.10, lensCenter.dy + h * 0.10),
+      Offset(w * 0.73, h * 0.76),
       lensPaint,
+    );
+
+    // 4. Safety checkmark inside the magnifying lens
+    final check = Path()
+      ..moveTo(lensCenter.dx - w * 0.055, lensCenter.dy + h * 0.005)
+      ..lineTo(lensCenter.dx - w * 0.012, lensCenter.dy + h * 0.048)
+      ..lineTo(lensCenter.dx + w * 0.062, lensCenter.dy - h * 0.040);
+    canvas.drawPath(
+      check,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * 0.046
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
     );
   }
 
