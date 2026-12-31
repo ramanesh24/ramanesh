@@ -435,5 +435,8 @@ void main() {
 
     expect(find.text('Needs Repair'), findsWidgets);
     expect(find.text('Hazard severity'), findsOneWidget);
+    expect(find.text('Damage photo (Camera or Gallery)'), findsOneWidget);
+    expect(find.text('Camera'), findsOneWidget);
+    expect(find.text('Gallery'), findsOneWidget);
   });
 }

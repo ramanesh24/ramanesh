@@ -211,6 +211,7 @@ class _HazardsScreenState extends State<HazardsScreen> {
                 ),
                 const SizedBox(height: 12),
                 PhotoAttachmentControl(
+                  label: 'Damage photo (Camera or Gallery)',
                   photoPath: photoPath,
                   onPhotoSelected: (path) =>
                       setSheetState(() => photoPath = path),

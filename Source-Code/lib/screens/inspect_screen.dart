@@ -720,6 +720,7 @@ class _InspectScreenState extends State<InspectScreen> {
                         ),
                         const SizedBox(height: 10),
                         PhotoAttachmentControl(
+                          label: 'Damage photo (Camera or Gallery)',
                           photoPath: result.photoPath,
                           onPhotoSelected: (path) => _updateResult(
                             template,
