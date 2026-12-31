@@ -359,4 +359,47 @@ void main() {
     expect(savedSite.address, '501 Cedar Creek Rd');
     expect(savedSite.inspectionDate, isNotNull);
   });
+
+  testWidgets(
+    'Inspection checklist includes Swings, Slides, Seesaws, Climbing Frames, and Other Equipment',
+    (tester) async {
+      final store = await buildStore();
+      await tester.pumpWidget(
+        PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Inspection'));
+      await tester.pumpAndSettle();
+
+      final inspectScroll = find.descendant(
+        of: find.byType(InspectScreen),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(
+        find.text('2. Equipment zones to inspect'),
+        150,
+        scrollable: inspectScroll.first,
+      );
+      expect(find.text('Swings'), findsWidgets);
+      expect(find.text('Slides'), findsWidgets);
+      expect(find.text('Seesaws'), findsWidgets);
+      expect(find.text('Climbing Frames'), findsWidgets);
+      expect(find.text('Other Equipment'), findsWidgets);
+
+      await tester.scrollUntilVisible(
+        find.text('Bumper tires & shock absorbers'),
+        250,
+        scrollable: inspectScroll.first,
+      );
+      expect(find.text('Bumper tires & shock absorbers'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Spinners & merry-go-rounds balanced'),
+        250,
+        scrollable: inspectScroll.first,
+      );
+      expect(find.text('Spinners & merry-go-rounds balanced'), findsOneWidget);
+    },
+  );
 }

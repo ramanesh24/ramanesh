@@ -157,30 +157,72 @@ abstract final class SafetyCatalog {
       defaultSeverity: SafetySeverity.medium,
     ),
 
-    // Seesaws & Spinners
+    // Seesaws
     ChecklistTemplateItem(
       id: 'ss-pinch',
       category: EquipmentCategory.seesawSpinner,
       title: 'Crush & pinch guards intact',
       description: 'Fulcrum joints, springs, and bearings are shielded from small fingers.',
-      inspectionTip: 'Inspect underside mechanisms and bumper tires under seesaw ends.',
+      inspectionTip: 'Inspect underside mechanisms and pivot covers on seesaws.',
       defaultSeverity: SafetySeverity.critical,
     ),
     ChecklistTemplateItem(
       id: 'ss-handles',
       category: EquipmentCategory.seesawSpinner,
-      title: 'Handles & footrests secure',
-      description: 'Handgrips firmly attached with no missing caps or sharp tubing ends.',
+      title: 'Handles & seats secure',
+      description: 'Handgrips and seats firmly attached with no missing caps or sharp ends.',
       inspectionTip: 'Give each handle a firm twist and check weld seams.',
+      defaultSeverity: SafetySeverity.high,
+    ),
+    ChecklistTemplateItem(
+      id: 'ss-bumpers',
+      category: EquipmentCategory.seesawSpinner,
+      title: 'Bumper tires & shock absorbers',
+      description: 'Impact cushions under each seesaw end are intact and firmly anchored.',
+      inspectionTip: 'Ensure seats stop above ground without hard metal-to-ground impact.',
       defaultSeverity: SafetySeverity.high,
     ),
     ChecklistTemplateItem(
       id: 'ss-rotation',
       category: EquipmentCategory.seesawSpinner,
-      title: 'Smooth, controlled motion',
-      description: 'No grinding bearings, bent shafts, or excessive side-to-side play.',
-      inspectionTip: 'Rotate spinners slowly to verify steady balance and clearance.',
+      title: 'Smooth, balanced pivot motion',
+      description: 'No grinding bearings, bent beams, or excessive side-to-side play.',
+      inspectionTip: 'Lower each end gently to verify steady, controlled balance.',
       defaultSeverity: SafetySeverity.medium,
+    ),
+
+    // Other Equipment (spinners, spring riders, balance beams, monkey bars)
+    ChecklistTemplateItem(
+      id: 'ot-spinners',
+      category: EquipmentCategory.otherEquipment,
+      title: 'Spinners & merry-go-rounds balanced',
+      description: 'Platforms turn smoothly with no bent shafts, sharp rims, or pinched gaps.',
+      inspectionTip: 'Verify underside clearance stays safe while rotating slowly.',
+      defaultSeverity: SafetySeverity.high,
+    ),
+    ChecklistTemplateItem(
+      id: 'ot-springs',
+      category: EquipmentCategory.otherEquipment,
+      title: 'Spring riders & coil guards safe',
+      description: 'No cracked fiberglass seats, bent coils, or loose mounting plates.',
+      inspectionTip: 'Check coil springs and footrest caps for small-finger pinch points.',
+      defaultSeverity: SafetySeverity.high,
+    ),
+    ChecklistTemplateItem(
+      id: 'ot-balance',
+      category: EquipmentCategory.otherEquipment,
+      title: 'Balance beams & stepping pods stable',
+      description: 'Non-slip tops intact with zero wobble and clear landing space around.',
+      inspectionTip: 'Test each stepping pod or beam end for shifting footings.',
+      defaultSeverity: SafetySeverity.medium,
+    ),
+    ChecklistTemplateItem(
+      id: 'ot-monkeybars',
+      category: EquipmentCategory.otherEquipment,
+      title: 'Overhead bars & grips intact',
+      description: 'Monkey bar rungs free of rust flaking, sharp burrs, or loose welds.',
+      inspectionTip: 'Verify shock-absorbing surfacing underneath covers the full fall zone.',
+      defaultSeverity: SafetySeverity.high,
     ),
 
     // Fencing & Gates

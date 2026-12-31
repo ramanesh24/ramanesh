@@ -25,11 +25,15 @@ class InspectScreen extends StatefulWidget {
 
 class _InspectScreenState extends State<InspectScreen> {
   String? _selectedSiteId;
-  final Set<EquipmentCategory> _selectedCategories = {
+  static const _coreCategories = <EquipmentCategory>{
     EquipmentCategory.swings,
     EquipmentCategory.slide,
-    EquipmentCategory.surfacing,
+    EquipmentCategory.seesawSpinner,
+    EquipmentCategory.climber,
+    EquipmentCategory.otherEquipment,
   };
+
+  final Set<EquipmentCategory> _selectedCategories = {..._coreCategories};
   final Map<String, InspectionCheckResult> _draftResults = {};
   final Map<String, TextEditingController> _noteControllers = {};
   final TextEditingController _overallNotesController = TextEditingController();
@@ -374,13 +378,46 @@ class _InspectScreenState extends State<InspectScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '2. Equipment zones to inspect',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '2. Equipment zones to inspect',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          setState(() {
+                            _selectedCategories
+                              ..clear()
+                              ..addAll(_coreCategories);
+                            _syncChecklistItems();
+                          });
+                        },
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        child: const Text('Core 5'),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          setState(() {
+                            _selectedCategories.addAll(
+                              EquipmentCategory.values,
+                            );
+                            _syncChecklistItems();
+                          });
+                        },
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        child: const Text('All'),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -437,7 +474,68 @@ class _InspectScreenState extends State<InspectScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          ...templates.map((template) {
+          ...EquipmentCategory.values
+              .where((cat) => _selectedCategories.contains(cat))
+              .expand((category) {
+            final sectionItems = templates
+                .where((t) => t.category == category)
+                .toList();
+            if (sectionItems.isEmpty) return const <Widget>[];
+            final sectionChecked = sectionItems
+                .where((t) => _draftResults[t.id]!.status != CheckStatus.pending)
+                .length;
+            return <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(2, 6, 2, 10),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: scheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        category.icon,
+                        size: 18,
+                        color: scheme.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        category.label,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: sectionChecked == sectionItems.length
+                            ? palette.safeContainer
+                            : scheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '$sectionChecked/${sectionItems.length}',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: sectionChecked == sectionItems.length
+                              ? palette.safe
+                              : scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              ...sectionItems.map((template) {
             final result = _draftResults[template.id]!;
             final isIssue = result.status == CheckStatus.issue;
             return Padding(
@@ -611,6 +709,8 @@ class _InspectScreenState extends State<InspectScreen> {
                 ),
               ),
             );
+          }),
+            ];
           }),
           const SizedBox(height: 6),
           Card(

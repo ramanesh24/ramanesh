@@ -155,13 +155,13 @@ class WelcomeScreen extends StatelessWidget {
                       child: Row(
                         children: [
                           _QuickStat(
-                            value: '27',
+                            value: '32',
                             label: 'Safety checks',
                             color: scheme.primary,
                           ),
                           _StatDivider(color: palette.subtleBorder),
                           _QuickStat(
-                            value: '8',
+                            value: '9',
                             label: 'Equip. zones',
                             color: palette.infoAccent,
                           ),

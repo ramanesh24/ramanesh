@@ -73,9 +73,10 @@ enum InspectionVerdict {
 enum EquipmentCategory {
   swings('Swings', Icons.airline_seat_recline_normal),
   slide('Slides', Icons.trending_down_rounded),
-  climber('Climbers', Icons.grid_4x4_rounded),
+  seesawSpinner('Seesaws', Icons.balance_rounded),
+  climber('Climbing Frames', Icons.grid_4x4_rounded),
+  otherEquipment('Other Equipment', Icons.toys_outlined),
   surfacing('Surfacing', Icons.layers_outlined),
-  seesawSpinner('Seesaws & Spinners', Icons.rotate_right_rounded),
   fencingGate('Fencing & Gates', Icons.fence_rounded),
   sandbox('Sandboxes', Icons.beach_access_outlined),
   general('General Area', Icons.park_outlined);
