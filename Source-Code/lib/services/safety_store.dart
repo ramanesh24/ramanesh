@@ -91,6 +91,21 @@ class SafetyStore extends ChangeNotifier {
 
   int get totalInspectionCount => _inspections.length;
 
+  int get storedPhotoCount {
+    final paths = <String>{};
+    for (final inspection in _inspections) {
+      for (final result in inspection.results) {
+        if (result.photoPath != null && result.photoPath!.isNotEmpty) {
+          paths.add(result.photoPath!);
+        }
+      }
+    }
+    for (final hazard in _hazards) {
+      paths.addAll(hazard.allPhotoPaths);
+    }
+    return paths.length;
+  }
+
   /// Unique equipment zones (playground + category) with active open hazards.
   int get damagedEquipmentCount => openHazards
       .map((h) => '${h.playgroundId}:${h.category.name}')

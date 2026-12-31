@@ -25,6 +25,9 @@ abstract final class ReportService {
         if (issue.note.trim().isNotEmpty) {
           buffer.writeln('  Note: ${issue.note.trim()}');
         }
+        if (issue.photoPath != null && issue.photoPath!.isNotEmpty) {
+          buffer.writeln('  Photo attached: 1');
+        }
       }
       buffer.writeln();
     }
@@ -67,6 +70,9 @@ abstract final class ReportService {
       }
       if (h.safetyObservations.isNotEmpty) {
         buffer.writeln('  Safety Observations: ${h.safetyObservations}');
+      }
+      if (h.allPhotoPaths.isNotEmpty) {
+        buffer.writeln('  Photos attached: ${h.allPhotoPaths.length}');
       }
       buffer.writeln();
     }

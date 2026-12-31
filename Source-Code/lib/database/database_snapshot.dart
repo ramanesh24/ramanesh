@@ -37,7 +37,26 @@ class DatabaseSnapshot {
   final bool notifyCompletedMaintenance;
 
   bool get isEmpty =>
-      playgrounds.isEmpty && inspections.isEmpty && hazards.isEmpty;
+      playgrounds.isEmpty &&
+      inspections.isEmpty &&
+      hazards.isEmpty &&
+      notifications.isEmpty &&
+      !hasCompletedOnboarding;
+
+  int get storedPhotoCount {
+    final paths = <String>{};
+    for (final inspection in inspections) {
+      for (final result in inspection.results) {
+        if (result.photoPath != null && result.photoPath!.isNotEmpty) {
+          paths.add(result.photoPath!);
+        }
+      }
+    }
+    for (final hazard in hazards) {
+      paths.addAll(hazard.allPhotoPaths);
+    }
+    return paths.length;
+  }
 
   Map<String, dynamic> toJson() => {
     'schemaVersion': schemaVersion,
