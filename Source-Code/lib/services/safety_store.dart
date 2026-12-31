@@ -200,6 +200,8 @@ class SafetyStore extends ChangeNotifier {
   PlaygroundSite addPlayground({
     required String name,
     required String location,
+    String address = '',
+    DateTime? inspectionDate,
     required String ageGroup,
     required String surfaceType,
     String notes = '',
@@ -208,6 +210,8 @@ class SafetyStore extends ChangeNotifier {
       id: 'site-${DateTime.now().microsecondsSinceEpoch}',
       name: name.trim(),
       location: location.trim(),
+      address: address.trim(),
+      inspectionDate: inspectionDate,
       ageGroup: ageGroup,
       surfaceType: surfaceType,
       notes: notes.trim(),

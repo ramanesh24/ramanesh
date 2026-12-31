@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:playgroundlens/app.dart';
 import 'package:playgroundlens/screens/home_screen.dart';
 import 'package:playgroundlens/screens/inspect_screen.dart';
+import 'package:playgroundlens/screens/playground_details_screen.dart';
 import 'package:playgroundlens/screens/registration_screen.dart';
 import 'package:playgroundlens/services/safety_store.dart';
 import 'package:playgroundlens/widgets/safety_badges.dart';
@@ -305,5 +306,57 @@ void main() {
 
     expect(find.text('Slow self-closing gate latch'), findsOneWidget);
     expect(find.text('Worn S-hook on swing bay 2'), findsNothing);
+  });
+
+  testWidgets('Playground Details form saves name, location, address, and date', (
+    tester,
+  ) async {
+    final store = await buildStore();
+    await tester.pumpWidget(
+      PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Inspection'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New site'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Playground Details'), findsOneWidget);
+    expect(find.text('Inspection date'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Playground name'),
+      'Cedar Creek Park',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Location'),
+      'South Riverfront',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Address'),
+      '501 Cedar Creek Rd',
+    );
+
+    final saveBtn = find.text('Add Playground Details');
+    final detailsScroll = find.descendant(
+      of: find.byType(PlaygroundDetailsScreen),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      saveBtn,
+      300,
+      scrollable: detailsScroll.first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(saveBtn);
+    await tester.pumpAndSettle();
+
+    final savedSite = store.playgrounds.firstWhere(
+      (p) => p.name == 'Cedar Creek Park',
+    );
+    expect(savedSite.location, 'South Riverfront');
+    expect(savedSite.address, '501 Cedar Creek Rd');
+    expect(savedSite.inspectionDate, isNotNull);
   });
 }

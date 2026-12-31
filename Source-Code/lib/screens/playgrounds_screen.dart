@@ -1,123 +1,41 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/models.dart';
-import '../services/safety_catalog.dart';
 import '../services/safety_store.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/safety_badges.dart';
+import 'playground_details_screen.dart';
 
 class PlaygroundsScreen extends StatelessWidget {
   const PlaygroundsScreen({super.key, required this.store});
 
   final SafetyStore store;
 
-  Future<void> _showSiteDialog(
+  Future<void> _openDetailsForm(
     BuildContext context, {
     PlaygroundSite? existing,
   }) async {
-    final nameCtrl = TextEditingController(text: existing?.name ?? '');
-    final locationCtrl = TextEditingController(text: existing?.location ?? '');
-    final notesCtrl = TextEditingController(text: existing?.notes ?? '');
-    var ageGroup = existing?.ageGroup ?? SafetyCatalog.ageGroups.last;
-    var surfaceType =
-        existing?.surfaceType ?? SafetyCatalog.surfaceTypes.first;
-
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(existing == null ? 'Add Playground' : 'Edit Playground'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameCtrl,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Name'),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: locationCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Location / address',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: SafetyCatalog.ageGroups.contains(ageGroup)
-                      ? ageGroup
-                      : SafetyCatalog.ageGroups.last,
-                  decoration: const InputDecoration(labelText: 'Age group'),
-                  items: SafetyCatalog.ageGroups
-                      .map((g) => DropdownMenuItem(value: g, child: Text(g)))
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) setDialogState(() => ageGroup = v);
-                  },
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: SafetyCatalog.surfaceTypes.contains(surfaceType)
-                      ? surfaceType
-                      : SafetyCatalog.surfaceTypes.first,
-                  decoration: const InputDecoration(labelText: 'Surfacing'),
-                  items: SafetyCatalog.surfaceTypes
-                      .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) setDialogState(() => surfaceType = v);
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: notesCtrl,
-                  minLines: 2,
-                  maxLines: 3,
-                  decoration: const InputDecoration(labelText: 'Notes'),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (nameCtrl.text.trim().isEmpty) return;
-                if (existing == null) {
-                  store.addPlayground(
-                    name: nameCtrl.text,
-                    location: locationCtrl.text,
-                    ageGroup: ageGroup,
-                    surfaceType: surfaceType,
-                    notes: notesCtrl.text,
-                  );
-                } else {
-                  store.updatePlayground(
-                    existing.copyWith(
-                      name: nameCtrl.text.trim(),
-                      location: locationCtrl.text.trim(),
-                      ageGroup: ageGroup,
-                      surfaceType: surfaceType,
-                      notes: notesCtrl.text.trim(),
-                    ),
-                  );
-                }
-                Navigator.pop(dialogContext);
-              },
-              child: Text(existing == null ? 'Add' : 'Save'),
-            ),
-          ],
+    final saved = await Navigator.push<PlaygroundSite>(
+      context,
+      MaterialPageRoute<PlaygroundSite>(
+        builder: (_) => PlaygroundDetailsScreen(
+          store: store,
+          existing: existing,
         ),
       ),
     );
-    nameCtrl.dispose();
-    locationCtrl.dispose();
-    notesCtrl.dispose();
+    if (saved != null && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            existing == null
+                ? 'Added "${saved.name}".'
+                : 'Updated "${saved.name}".',
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -132,7 +50,7 @@ class PlaygroundsScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: const Text('Managed Playgrounds')),
           floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => _showSiteDialog(context),
+            onPressed: () => _openDetailsForm(context),
             icon: const Icon(Icons.add_location_alt_outlined),
             label: const Text('Add Site'),
           ),
@@ -146,7 +64,7 @@ class PlaygroundsScreen extends StatelessWidget {
                       message:
                           'Add parks, school yards, or daycare play areas to organize inspections.',
                       actionLabel: 'Add Playground',
-                      onAction: () => _showSiteDialog(context),
+                      onAction: () => _openDetailsForm(context),
                     ),
                   ],
                 )
@@ -165,126 +83,163 @@ class PlaygroundsScreen extends StatelessWidget {
                         : null;
 
                     return Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    color: scheme.primaryContainer,
-                                    borderRadius: BorderRadius.circular(12),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => _openDetailsForm(context, existing: site),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: scheme.primaryContainer,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Icon(
+                                      Icons.park_outlined,
+                                      color: scheme.primary,
+                                    ),
                                   ),
-                                  child: Icon(
-                                    Icons.park_outlined,
-                                    color: scheme.primary,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        site.name,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                      ),
-                                      if (site.location.isNotEmpty)
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
                                         Text(
-                                          site.location,
+                                          site.name,
                                           style: Theme.of(context)
                                               .textTheme
-                                              .bodySmall
+                                              .titleMedium
                                               ?.copyWith(
-                                                color: scheme.onSurfaceVariant,
+                                                fontWeight: FontWeight.w800,
                                               ),
                                         ),
+                                        if (site.location.isNotEmpty)
+                                          Text(
+                                            site.location,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
+                                                ?.copyWith(
+                                                  color: scheme.primary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
+                                        if (site.address.isNotEmpty)
+                                          Text(
+                                            site.address,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
+                                                ?.copyWith(
+                                                  color:
+                                                      scheme.onSurfaceVariant,
+                                                ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  PopupMenuButton<String>(
+                                    onSelected: (value) {
+                                      if (value == 'edit') {
+                                        _openDetailsForm(
+                                          context,
+                                          existing: site,
+                                        );
+                                      } else if (value == 'delete') {
+                                        store.deletePlayground(site.id);
+                                      }
+                                    },
+                                    itemBuilder: (_) => const [
+                                      PopupMenuItem(
+                                        value: 'edit',
+                                        child: Text('Edit details'),
+                                      ),
+                                      PopupMenuItem(
+                                        value: 'delete',
+                                        child: Text('Delete site'),
+                                      ),
                                     ],
                                   ),
-                                ),
-                                PopupMenuButton<String>(
-                                  onSelected: (value) {
-                                    if (value == 'edit') {
-                                      _showSiteDialog(context, existing: site);
-                                    } else if (value == 'delete') {
-                                      store.deletePlayground(site.id);
-                                    }
-                                  },
-                                  itemBuilder: (_) => const [
-                                    PopupMenuItem(
-                                      value: 'edit',
-                                      child: Text('Edit site'),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 'delete',
-                                      child: Text('Delete site'),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            Wrap(
-                              spacing: 6,
-                              runSpacing: 6,
-                              children: [
-                                Chip(
-                                  label: Text(site.ageGroup),
-                                  visualDensity: VisualDensity.compact,
-                                ),
-                                Chip(
-                                  label: Text(site.surfaceType),
-                                  visualDensity: VisualDensity.compact,
-                                ),
-                                Chip(
-                                  backgroundColor: openHazards > 0
-                                      ? palette.criticalContainer
-                                      : palette.safeContainer,
-                                  label: Text(
-                                    openHazards == 0
-                                        ? 'No open hazards'
-                                        : '$openHazards open hazard${openHazards == 1 ? '' : 's'}',
-                                    style: TextStyle(
-                                      color: openHazards > 0
-                                          ? palette.critical
-                                          : palette.safe,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  visualDensity: VisualDensity.compact,
-                                ),
-                              ],
-                            ),
-                            if (site.notes.isNotEmpty) ...[
-                              const SizedBox(height: 8),
-                              Text(
-                                site.notes,
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(color: scheme.onSurfaceVariant),
+                                ],
                               ),
-                            ],
-                            const SizedBox(height: 8),
-                            Text(
-                              latest == null
-                                  ? 'Not inspected yet'
-                                  : 'Last checked ${SafetyFormatters.shortDate(latest.timestamp)} · Score ${latest.scorePercent}%',
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w600,
+                              const SizedBox(height: 10),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  Chip(
+                                    label: Text(site.ageGroup),
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                  Chip(
+                                    label: Text(site.surfaceType),
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                  Chip(
+                                    backgroundColor: openHazards > 0
+                                        ? palette.criticalContainer
+                                        : palette.safeContainer,
+                                    label: Text(
+                                      openHazards == 0
+                                          ? 'No open hazards'
+                                          : '$openHazards open hazard${openHazards == 1 ? '' : 's'}',
+                                      style: TextStyle(
+                                        color: openHazards > 0
+                                            ? palette.critical
+                                            : palette.safe,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                ],
+                              ),
+                              if (site.notes.isNotEmpty) ...[
+                                const SizedBox(height: 8),
+                                Text(
+                                  site.notes,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                ),
+                              ],
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.calendar_today_outlined,
+                                    size: 13,
                                     color: scheme.primary,
                                   ),
-                            ),
-                          ],
+                                  const SizedBox(width: 5),
+                                  Expanded(
+                                    child: Text(
+                                      site.inspectionDate != null
+                                          ? 'Inspection date: ${SafetyFormatters.shortDate(site.inspectionDate!)}'
+                                          : (latest == null
+                                                ? 'No inspection date set'
+                                                : 'Last checked ${SafetyFormatters.shortDate(latest.timestamp)} · Score ${latest.scorePercent}%'),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                            color: scheme.primary,
+                                          ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     );

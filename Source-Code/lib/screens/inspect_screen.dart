@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/photo_attachment_tile.dart';
 import '../widgets/safety_badges.dart';
+import 'playground_details_screen.dart';
 
 class InspectScreen extends StatefulWidget {
   const InspectScreen({
@@ -138,89 +139,12 @@ class _InspectScreenState extends State<InspectScreen> {
   }
 
   Future<void> _showQuickAddPlayground() async {
-    final nameCtrl = TextEditingController();
-    final locCtrl = TextEditingController();
-    var ageGroup = SafetyCatalog.ageGroups.last;
-    var surfaceType = SafetyCatalog.surfaceTypes.first;
-
-    final created = await showDialog<PlaygroundSite>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Add Playground Site'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameCtrl,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Playground name',
-                    hintText: 'e.g., Riverside Park',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: locCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Location / address',
-                    hintText: 'e.g., 5th Ave & Pine St',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: ageGroup,
-                  decoration: const InputDecoration(labelText: 'Age group'),
-                  items: SafetyCatalog.ageGroups
-                      .map((g) => DropdownMenuItem(value: g, child: Text(g)))
-                      .toList(),
-                  onChanged: (value) {
-                    if (value != null) {
-                      setDialogState(() => ageGroup = value);
-                    }
-                  },
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: surfaceType,
-                  decoration: const InputDecoration(labelText: 'Surfacing'),
-                  items: SafetyCatalog.surfaceTypes
-                      .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                      .toList(),
-                  onChanged: (value) {
-                    if (value != null) {
-                      setDialogState(() => surfaceType = value);
-                    }
-                  },
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (nameCtrl.text.trim().isEmpty) return;
-                final site = widget.store.addPlayground(
-                  name: nameCtrl.text,
-                  location: locCtrl.text,
-                  ageGroup: ageGroup,
-                  surfaceType: surfaceType,
-                );
-                Navigator.pop(dialogContext, site);
-              },
-              child: const Text('Add Site'),
-            ),
-          ],
-        ),
+    final created = await Navigator.push<PlaygroundSite>(
+      context,
+      MaterialPageRoute<PlaygroundSite>(
+        builder: (_) => PlaygroundDetailsScreen(store: widget.store),
       ),
     );
-    nameCtrl.dispose();
-    locCtrl.dispose();
     if (created != null && mounted) {
       setState(() => _selectedSiteId = created.id);
     }
@@ -379,6 +303,26 @@ class _InspectScreenState extends State<InspectScreen> {
                       },
                     ),
                   if (activeSite != null) ...[
+                    if (activeSite.address.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.home_work_outlined,
+                            size: 14,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              activeSite.address,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: scheme.onSurfaceVariant),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -394,6 +338,19 @@ class _InspectScreenState extends State<InspectScreen> {
                           label: Text(activeSite.surfaceType),
                           visualDensity: VisualDensity.compact,
                         ),
+                        if (activeSite.inspectionDate != null)
+                          Chip(
+                            avatar: const Icon(
+                              Icons.calendar_today_outlined,
+                              size: 14,
+                            ),
+                            label: Text(
+                              SafetyFormatters.shortDate(
+                                activeSite.inspectionDate!,
+                              ),
+                            ),
+                            visualDensity: VisualDensity.compact,
+                          ),
                       ],
                     ),
                   ],
