@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../services/photo_storage_service.dart';
 import 'photo_preview_stub.dart'
     if (dart.library.io) 'photo_preview_io.dart';
 
@@ -56,7 +57,7 @@ class PhotoAttachmentControl extends StatelessWidget {
       if (picked == null) return;
       final savedPath = kIsWeb
           ? picked.path
-          : await persistPhotoFile(picked.path);
+          : await PhotoStorageService.persist(picked.path);
       onPhotoSelected(savedPath);
     } catch (_) {
       if (context.mounted) {

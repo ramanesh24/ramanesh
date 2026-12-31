@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-Future<String> persistPhotoFile(String sourcePath) async => sourcePath;
-
 Widget buildPlatformPhoto(String path, {BoxFit fit = BoxFit.cover}) {
   return Image.network(
     path,

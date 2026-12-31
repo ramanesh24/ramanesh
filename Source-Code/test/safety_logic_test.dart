@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:playgroundlens/data/safety_catalog.dart';
-import 'package:playgroundlens/models/safety_models.dart';
+import 'package:playgroundlens/database/database.dart';
+import 'package:playgroundlens/models/models.dart';
+import 'package:playgroundlens/services/safety_catalog.dart';
 import 'package:playgroundlens/services/safety_store.dart';
 import 'package:playgroundlens/utils/formatters.dart';
 
@@ -166,6 +167,20 @@ void main() {
         store.hazards.firstWhere((h) => h.id == target.id).status,
         HazardStatus.open,
       );
+    });
+
+    test('LocalDatabase recovers from corrupt JSON by reseeding', () async {
+      SharedPreferences.setMockInitialValues({
+        LocalDatabase.storageKey: '{not valid json',
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final db = LocalDatabase(prefs);
+      final snapshot = db.loadOrSeed();
+
+      expect(snapshot.schemaVersion, DatabaseSnapshot.currentSchemaVersion);
+      expect(snapshot.playgrounds, isNotEmpty);
+      expect(snapshot.inspections, isNotEmpty);
+      expect(snapshot.hazards, isNotEmpty);
     });
   });
 }

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../models/safety_models.dart';
+import '../models/models.dart';
 import '../services/safety_store.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';

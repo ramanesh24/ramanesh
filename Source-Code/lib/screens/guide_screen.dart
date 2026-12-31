@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/safety_catalog.dart';
-import '../models/safety_models.dart';
+import '../models/models.dart';
+import '../services/safety_catalog.dart';
 import '../theme/app_theme.dart';
 
 class GuideScreen extends StatefulWidget {

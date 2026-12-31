@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'models/safety_models.dart';
+import 'models/models.dart';
 import 'screens/guide_screen.dart';
 import 'screens/hazards_screen.dart';
 import 'screens/home_screen.dart';

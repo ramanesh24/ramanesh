@@ -1,38 +1,33 @@
-import 'dart:convert';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../data/safety_catalog.dart';
-import '../models/safety_models.dart';
+import '../database/database.dart';
+import '../models/models.dart';
 import '../utils/formatters.dart';
+import 'report_service.dart';
 
 class SafetyStore extends ChangeNotifier {
-  SafetyStore._(this._prefs);
+  SafetyStore._(this._database) {
+    _applySnapshot(_database.loadOrSeed());
+  }
 
-  static const _storageKey = 'playgroundlens_state_v1';
-
-  final SharedPreferences _prefs;
+  final LocalDatabase _database;
 
   List<PlaygroundSite> _playgrounds = [];
   List<InspectionRecord> _inspections = [];
   List<HazardReport> _hazards = [];
-  String _inspectorName = 'Parent / Inspector';
+  String _inspectorName = DatabaseSnapshot.defaultInspectorName;
   ThemeMode _themeMode = ThemeMode.system;
 
   static Future<SafetyStore> create() async {
-    final prefs = await SharedPreferences.getInstance();
-    final store = SafetyStore._(prefs);
-    store._loadOrSeed();
-    return store;
+    final database = await LocalDatabase.open();
+    return SafetyStore._(database);
   }
 
-  /// Creates an in-memory store pre-loaded with demo data (handy for tests).
+  /// Creates a store backed by the provided [SharedPreferences] (useful for tests).
   @visibleForTesting
   static Future<SafetyStore> createWithPrefs(SharedPreferences prefs) async {
-    final store = SafetyStore._(prefs);
-    store._loadOrSeed();
-    return store;
+    return SafetyStore._(LocalDatabase(prefs));
   }
 
   List<PlaygroundSite> get playgrounds => List.unmodifiable(_playgrounds);
@@ -96,61 +91,24 @@ class SafetyStore extends ChangeNotifier {
       )
       .length;
 
-  void _loadOrSeed() {
-    final raw = _prefs.getString(_storageKey);
-    if (raw != null && raw.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(raw) as Map<String, dynamic>;
-        _playgrounds = (decoded['playgrounds'] as List<dynamic>? ?? [])
-            .whereType<Map<String, dynamic>>()
-            .map(PlaygroundSite.fromJson)
-            .toList();
-        _inspections = (decoded['inspections'] as List<dynamic>? ?? [])
-            .whereType<Map<String, dynamic>>()
-            .map(InspectionRecord.fromJson)
-            .toList();
-        _hazards = (decoded['hazards'] as List<dynamic>? ?? [])
-            .whereType<Map<String, dynamic>>()
-            .map(HazardReport.fromJson)
-            .toList();
-        _inspectorName =
-            (decoded['inspectorName'] as String?)?.trim().isNotEmpty == true
-            ? (decoded['inspectorName'] as String).trim()
-            : 'Parent / Inspector';
-        final themeString = decoded['themeMode'] as String?;
-        _themeMode = ThemeMode.values.firstWhere(
-          (m) => m.name == themeString,
-          orElse: () => ThemeMode.system,
-        );
-        if (_playgrounds.isNotEmpty ||
-            _inspections.isNotEmpty ||
-            _hazards.isNotEmpty) {
-          return;
-        }
-      } catch (_) {
-        // Corrupt local payload falls back to fresh seed data.
-      }
-    }
-    _seed();
+  void _applySnapshot(DatabaseSnapshot snapshot) {
+    _playgrounds = [...snapshot.playgrounds];
+    _inspections = [...snapshot.inspections];
+    _hazards = [...snapshot.hazards];
+    _inspectorName = snapshot.inspectorName;
+    _themeMode = snapshot.themeMode;
   }
 
-  void _seed() {
-    final now = DateTime.now();
-    _playgrounds = SafetyCatalog.seedPlaygrounds(now);
-    _inspections = SafetyCatalog.seedInspections(now);
-    _hazards = SafetyCatalog.seedHazards(now);
-    _persist();
-  }
-
-  Future<void> _persist() async {
-    final payload = jsonEncode({
-      'playgrounds': _playgrounds.map((p) => p.toJson()).toList(),
-      'inspections': _inspections.map((i) => i.toJson()).toList(),
-      'hazards': _hazards.map((h) => h.toJson()).toList(),
-      'inspectorName': _inspectorName,
-      'themeMode': _themeMode.name,
-    });
-    await _prefs.setString(_storageKey, payload);
+  Future<void> _persist() {
+    return _database.save(
+      DatabaseSnapshot(
+        playgrounds: _playgrounds,
+        inspections: _inspections,
+        hazards: _hazards,
+        inspectorName: _inspectorName,
+        themeMode: _themeMode,
+      ),
+    );
   }
 
   void setThemeMode(ThemeMode mode) {
@@ -162,7 +120,9 @@ class SafetyStore extends ChangeNotifier {
 
   void setInspectorName(String name) {
     final trimmed = name.trim();
-    _inspectorName = trimmed.isEmpty ? 'Parent / Inspector' : trimmed;
+    _inspectorName = trimmed.isEmpty
+        ? DatabaseSnapshot.defaultInspectorName
+        : trimmed;
     _persist();
     notifyListeners();
   }
@@ -323,78 +283,13 @@ class SafetyStore extends ChangeNotifier {
   }
 
   void resetDemoData() {
-    _seed();
+    _applySnapshot(_database.resetToSeed());
     notifyListeners();
   }
 
-  String formatInspectionReport(InspectionRecord record) {
-    final buffer = StringBuffer()
-      ..writeln('PLAYGROUNDLENS SAFETY INSPECTION REPORT')
-      ..writeln('=======================================')
-      ..writeln('Playground: ${record.playgroundName}')
-      ..writeln('Date: ${SafetyFormatters.shortDateTime(record.timestamp)}')
-      ..writeln('Inspector: ${record.inspectorName}')
-      ..writeln('Safety Score: ${record.scorePercent}% (${record.verdict.label})')
-      ..writeln(
-        'Summary: ${record.passCount} Pass · ${record.issueCount} Issue · ${record.naCount} N/A',
-      )
-      ..writeln();
+  String formatInspectionReport(InspectionRecord record) =>
+      ReportService.formatInspectionReport(record);
 
-    final issues = record.results
-        .where((r) => r.status == CheckStatus.issue)
-        .toList();
-    if (issues.isNotEmpty) {
-      buffer.writeln('ISSUES FLAGGED:');
-      for (final issue in issues) {
-        buffer.writeln(
-          '- [${issue.severity.label.toUpperCase()}] ${issue.category.label}: ${issue.title}',
-        );
-        if (issue.note.trim().isNotEmpty) {
-          buffer.writeln('  Note: ${issue.note.trim()}');
-        }
-      }
-      buffer.writeln();
-    }
-
-    if (record.overallNotes.trim().isNotEmpty) {
-      buffer
-        ..writeln('INSPECTOR NOTES:')
-        ..writeln(record.overallNotes.trim())
-        ..writeln();
-    }
-
-    buffer.writeln('Generated offline by PlaygroundLens.');
-    return buffer.toString();
-  }
-
-  String formatOpenHazardsReport() {
-    final list = openHazards;
-    final buffer = StringBuffer()
-      ..writeln('PLAYGROUNDLENS OPEN HAZARDS REPORT')
-      ..writeln('==================================')
-      ..writeln('Generated: ${SafetyFormatters.shortDateTime(DateTime.now())}')
-      ..writeln('Total Open Hazards: ${list.length}')
-      ..writeln();
-
-    if (list.isEmpty) {
-      buffer.writeln('No open hazards reported. All tracked items are resolved.');
-      return buffer.toString();
-    }
-
-    for (final h in list) {
-      buffer
-        ..writeln(
-          '- [${h.severity.label.toUpperCase()}] ${h.title} (${h.playgroundName})',
-        )
-        ..writeln(
-          '  Category: ${h.category.label} | Reported: ${SafetyFormatters.shortDate(h.reportedAt)}',
-        );
-      if (h.description.isNotEmpty) {
-        buffer.writeln('  Details: ${h.description}');
-      }
-      buffer.writeln();
-    }
-    buffer.writeln('Generated offline by PlaygroundLens.');
-    return buffer.toString();
-  }
+  String formatOpenHazardsReport() =>
+      ReportService.formatOpenHazardsReport(openHazards);
 }

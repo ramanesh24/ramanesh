@@ -1,4 +1,4 @@
-import '../models/safety_models.dart';
+import '../models/models.dart';
 
 abstract final class SafetyFormatters {
   static const _months = [
