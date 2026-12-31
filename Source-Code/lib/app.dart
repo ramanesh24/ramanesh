@@ -1,50 +1,125 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
+import 'models/safety_models.dart';
 import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
+import 'screens/hazards_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/inspect_screen.dart';
+import 'screens/inspection_detail_screen.dart';
+import 'screens/playgrounds_screen.dart';
+import 'screens/settings_sheet.dart';
+import 'services/safety_store.dart';
 import 'theme/app_theme.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+class PlaygroundLensApp extends StatefulWidget {
+  const PlaygroundLensApp({super.key, required this.store});
+
+  final SafetyStore store;
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
+  State<PlaygroundLensApp> createState() => _PlaygroundLensAppState();
 }
 
-class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
+class _PlaygroundLensAppState extends State<PlaygroundLensApp> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   int _selectedIndex = 0;
+
+  void _openInspection(InspectionRecord record) {
+    _navigatorKey.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (context) => InspectionDetailScreen(
+          store: widget.store,
+          record: record,
+        ),
+      ),
+    );
+  }
+
+  void _openPlaygrounds() {
+    _navigatorKey.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (context) => PlaygroundsScreen(store: widget.store),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
-    ];
-
-    return MaterialApp(
-      title: 'RainWater Calculator',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
-        ),
-      ),
+    return ListenableBuilder(
+      listenable: widget.store,
+      builder: (context, _) {
+        final openCount = widget.store.openHazardCount;
+        return MaterialApp(
+          navigatorKey: _navigatorKey,
+          title: 'PlaygroundLens',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: widget.store.themeMode,
+          home: Builder(
+            builder: (scaffoldContext) => Scaffold(
+              body: IndexedStack(
+                index: _selectedIndex,
+                children: [
+                  HomeScreen(
+                    store: widget.store,
+                    onStartInspection: () => setState(() => _selectedIndex = 1),
+                    onOpenHazards: () => setState(() => _selectedIndex = 2),
+                    onOpenInspection: _openInspection,
+                    onOpenPlaygrounds: _openPlaygrounds,
+                    onOpenSettings: () =>
+                        showSettingsSheet(scaffoldContext, widget.store),
+                  ),
+                  InspectScreen(
+                    store: widget.store,
+                    onInspectionSaved: (record) {
+                      setState(() => _selectedIndex = 0);
+                      _openInspection(record);
+                    },
+                  ),
+                  HazardsScreen(store: widget.store),
+                  const GuideScreen(),
+                ],
+              ),
+              bottomNavigationBar: NavigationBar(
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: (index) =>
+                    setState(() => _selectedIndex = index),
+                destinations: [
+                  const NavigationDestination(
+                    icon: Icon(Icons.home_outlined),
+                    selectedIcon: Icon(Icons.home_rounded),
+                    label: 'Home',
+                  ),
+                  const NavigationDestination(
+                    icon: Icon(Icons.fact_check_outlined),
+                    selectedIcon: Icon(Icons.fact_check_rounded),
+                    label: 'Inspect',
+                  ),
+                  NavigationDestination(
+                    icon: Badge.count(
+                      count: openCount,
+                      isLabelVisible: openCount > 0,
+                      child: const Icon(Icons.report_problem_outlined),
+                    ),
+                    selectedIcon: Badge.count(
+                      count: openCount,
+                      isLabelVisible: openCount > 0,
+                      child: const Icon(Icons.report_problem_rounded),
+                    ),
+                    label: 'Hazards',
+                  ),
+                  const NavigationDestination(
+                    icon: Icon(Icons.menu_book_outlined),
+                    selectedIcon: Icon(Icons.menu_book_rounded),
+                    label: 'Guide',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

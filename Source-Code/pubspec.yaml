@@ -1,5 +1,5 @@
-name: rainwater_calculator
-description: "A new Flutter project."
+name: playgroundlens
+description: "PlaygroundLens — inspect playground equipment and improve children's safety."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -30,7 +30,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  image_picker: ^1.2.4
   material_ui: ^1.14.0
+  path_provider: ^2.1.7
   shared_preferences: ^2.5.3
 
 dev_dependencies:

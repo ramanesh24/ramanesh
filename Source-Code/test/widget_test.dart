@@ -1,13 +1,111 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:rainwater_calculator/app.dart';
+import 'package:playgroundlens/app.dart';
+import 'package:playgroundlens/screens/inspect_screen.dart';
+import 'package:playgroundlens/services/safety_store.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+  Future<SafetyStore> buildStore() async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    return SafetyStore.createWithPrefs(prefs);
+  }
+
+  testWidgets('Home dashboard displays PlaygroundLens branding and metrics', (
+    tester,
+  ) async {
+    final store = await buildStore();
+    await tester.pumpWidget(PlaygroundLensApp(store: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('PlaygroundLens'), findsOneWidget);
+    expect(find.text('Start Equipment Inspection'), findsOneWidget);
+    expect(find.text('Needs attention'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Recent inspections'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Recent inspections'), findsOneWidget);
+  });
+
+  testWidgets('Navigation switches across Inspect, Hazards, and Guide tabs', (
+    tester,
+  ) async {
+    final store = await buildStore();
+    await tester.pumpWidget(PlaygroundLensApp(store: store));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Inspect'));
+    await tester.pumpAndSettle();
+    expect(find.text('Inspect Equipment'), findsOneWidget);
+    expect(find.text('1. Playground site'), findsOneWidget);
+
+    await tester.tap(find.text('Hazards'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hazard Tracker'), findsOneWidget);
+    expect(find.text('Report Hazard'), findsOneWidget);
+
+    await tester.tap(find.text('Guide'));
+    await tester.pumpAndSettle();
+    expect(find.text('Safety Guide & Tools'), findsOneWidget);
+    expect(find.text('Surfacing Depth Checker'), findsOneWidget);
+    expect(find.text('Head Entrapment Gap Checker'), findsOneWidget);
+  });
+
+  testWidgets('User can mark checklist items as Pass and save inspection', (
+    tester,
+  ) async {
+    final store = await buildStore();
+    final initialCount = store.inspections.length;
+
+    await tester.pumpWidget(PlaygroundLensApp(store: store));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Inspect'));
+    await tester.pumpAndSettle();
+
+    final inspectScroll = find.descendant(
+      of: find.byType(InspectScreen),
+      matching: find.byType(Scrollable),
+    );
+    final passRest = find.text('Pass rest');
+    await tester.scrollUntilVisible(passRest, 300, scrollable: inspectScroll.first);
+    await tester.pumpAndSettle();
+    await tester.tap(passRest);
+    await tester.pumpAndSettle();
+
+    final saveButton = find.text('Save Safety Inspection');
+    await tester.scrollUntilVisible(
+      saveButton,
+      450,
+      scrollable: inspectScroll.first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    expect(store.inspections.length, initialCount + 1);
+    expect(find.text('Inspection Report'), findsOneWidget);
+  });
+
+  testWidgets('Hazards tab filters and searches reported issues', (
+    tester,
+  ) async {
+    final store = await buildStore();
+    await tester.pumpWidget(PlaygroundLensApp(store: store));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Hazards'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'gate');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Slow self-closing gate latch'), findsOneWidget);
+    expect(find.text('Worn S-hook on swing bay 2'), findsNothing);
   });
 }
