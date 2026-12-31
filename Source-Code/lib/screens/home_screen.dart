@@ -61,89 +61,164 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
+              IconButton.filledTonal(
                 tooltip: 'Manage playgrounds',
                 onPressed: onOpenPlaygrounds,
-                icon: const Icon(Icons.location_city_outlined),
+                style: IconButton.styleFrom(
+                  backgroundColor: scheme.surfaceContainerLowest,
+                  foregroundColor: scheme.primary,
+                  side: BorderSide(color: palette.subtleBorder),
+                ),
+                icon: const Icon(Icons.location_city_outlined, size: 20),
               ),
-              IconButton(
+              const SizedBox(width: 6),
+              IconButton.filledTonal(
                 tooltip: 'Settings',
                 onPressed: onOpenSettings,
-                icon: const Icon(Icons.tune_rounded),
+                style: IconButton.styleFrom(
+                  backgroundColor: scheme.surfaceContainerLowest,
+                  foregroundColor: scheme.primary,
+                  side: BorderSide(color: palette.subtleBorder),
+                ),
+                icon: const Icon(Icons.tune_rounded, size: 20),
               ),
             ],
           ),
           const SizedBox(height: 18),
           Container(
-            padding: const EdgeInsets.all(20),
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  scheme.primary,
-                  Color.lerp(scheme.primary, const Color(0xFF115E59), 0.55)!,
+                  palette.heroStart,
+                  palette.heroMiddle,
+                  palette.heroEnd,
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(26),
+              boxShadow: [
+                BoxShadow(
+                  color: palette.heroShadow,
+                  blurRadius: 22,
+                  offset: const Offset(0, 10),
+                ),
+              ],
             ),
-            child: Column(
+            child: Stack(
               children: [
-                Row(
-                  children: [
-                    SafetyScoreRing(
-                      score: score,
-                      size: 86,
-                      strokeWidth: 8,
-                      color: score >= 90
-                          ? const Color(0xFF86EFAC)
-                          : score >= 70
-                          ? const Color(0xFFFDE68A)
-                          : const Color(0xFFFCA5A5),
-                      trackColor: Colors.white.withValues(alpha: 0.2),
-                      textColor: Colors.white,
-                      caption: 'avg',
+                Positioned(
+                  right: -28,
+                  top: -34,
+                  child: Container(
+                    width: 132,
+                    height: 132,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.09),
                     ),
-                    const SizedBox(width: 18),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                  ),
+                ),
+                Positioned(
+                  right: 36,
+                  bottom: -44,
+                  child: Container(
+                    width: 96,
+                    height: 96,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.07),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    children: [
+                      Row(
                         children: [
-                          Text(
-                            openCount == 0
-                                ? 'All zones looking safe'
-                                : '$openCount open hazard${openCount == 1 ? '' : 's'} tracked',
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w800,
-                                ),
+                          SafetyScoreRing(
+                            score: score,
+                            size: 86,
+                            strokeWidth: 8,
+                            color: score >= 90
+                                ? const Color(0xFF6EE7B7)
+                                : score >= 70
+                                ? const Color(0xFFFDE68A)
+                                : const Color(0xFFFCA5A5),
+                            trackColor: Colors.white.withValues(alpha: 0.22),
+                            textColor: Colors.white,
+                            caption: 'avg',
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Run guided checks on swings, slides, climbers, and surfacing before kids play.',
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.88),
-                                  height: 1.35,
+                          const SizedBox(width: 18),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.18),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    'SAFETY READINESS',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.8,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.95,
+                                      ),
+                                    ),
+                                  ),
                                 ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  openCount == 0
+                                      ? 'All zones looking safe'
+                                      : '$openCount open hazard${openCount == 1 ? '' : 's'} tracked',
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  'Run guided checks on swings, slides, climbers, and surfacing before kids play.',
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.9,
+                                        ),
+                                        height: 1.38,
+                                      ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: onStartInspection,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: scheme.primary,
-                    ),
-                    icon: const Icon(Icons.fact_check_outlined),
-                    label: const Text('Start Equipment Inspection'),
+                      const SizedBox(height: 18),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: onStartInspection,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: palette.heroMiddle,
+                            elevation: 0,
+                          ),
+                          icon: const Icon(Icons.fact_check_outlined),
+                          label: const Text('Start Equipment Inspection'),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -177,7 +252,7 @@ class HomeScreen extends StatelessWidget {
                   label: 'Inspections',
                   value: '${store.inspections.length}',
                   icon: Icons.assignment_turned_in_outlined,
-                  accent: const Color(0xFF0369A1),
+                  accent: palette.infoAccent,
                 ),
               ),
             ],

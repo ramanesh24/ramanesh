@@ -81,40 +81,49 @@ class _PlaygroundLensAppState extends State<PlaygroundLensApp> {
                   const GuideScreen(),
                 ],
               ),
-              bottomNavigationBar: NavigationBar(
-                selectedIndex: _selectedIndex,
-                onDestinationSelected: (index) =>
-                    setState(() => _selectedIndex = index),
-                destinations: [
-                  const NavigationDestination(
-                    icon: Icon(Icons.home_outlined),
-                    selectedIcon: Icon(Icons.home_rounded),
-                    label: 'Home',
-                  ),
-                  const NavigationDestination(
-                    icon: Icon(Icons.fact_check_outlined),
-                    selectedIcon: Icon(Icons.fact_check_rounded),
-                    label: 'Inspect',
-                  ),
-                  NavigationDestination(
-                    icon: Badge.count(
-                      count: openCount,
-                      isLabelVisible: openCount > 0,
-                      child: const Icon(Icons.report_problem_outlined),
+              bottomNavigationBar: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                      color: scaffoldContext.safetyColors.subtleBorder,
                     ),
-                    selectedIcon: Badge.count(
-                      count: openCount,
-                      isLabelVisible: openCount > 0,
-                      child: const Icon(Icons.report_problem_rounded),
+                  ),
+                ),
+                child: NavigationBar(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: (index) =>
+                      setState(() => _selectedIndex = index),
+                  destinations: [
+                    const NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home_rounded),
+                      label: 'Home',
                     ),
-                    label: 'Hazards',
-                  ),
-                  const NavigationDestination(
-                    icon: Icon(Icons.menu_book_outlined),
-                    selectedIcon: Icon(Icons.menu_book_rounded),
-                    label: 'Guide',
-                  ),
-                ],
+                    const NavigationDestination(
+                      icon: Icon(Icons.fact_check_outlined),
+                      selectedIcon: Icon(Icons.fact_check_rounded),
+                      label: 'Inspect',
+                    ),
+                    NavigationDestination(
+                      icon: Badge.count(
+                        count: openCount,
+                        isLabelVisible: openCount > 0,
+                        child: const Icon(Icons.report_problem_outlined),
+                      ),
+                      selectedIcon: Badge.count(
+                        count: openCount,
+                        isLabelVisible: openCount > 0,
+                        child: const Icon(Icons.report_problem_rounded),
+                      ),
+                      label: 'Hazards',
+                    ),
+                    const NavigationDestination(
+                      icon: Icon(Icons.menu_book_outlined),
+                      selectedIcon: Icon(Icons.menu_book_rounded),
+                      label: 'Guide',
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
