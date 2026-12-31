@@ -71,14 +71,19 @@ enum CheckStatus {
 }
 
 enum HazardStatus {
-  open('Open'),
-  resolved('Resolved');
+  open('Pending'),
+  inProgress('In Progress'),
+  resolved('Completed');
 
   const HazardStatus(this.label);
 
   final String label;
 
+  bool get isActive => this != HazardStatus.resolved;
+
   static HazardStatus fromName(String? value) {
+    if (value == 'pending') return HazardStatus.open;
+    if (value == 'completed') return HazardStatus.resolved;
     return HazardStatus.values.firstWhere(
       (item) => item.name == value,
       orElse: () => HazardStatus.open,

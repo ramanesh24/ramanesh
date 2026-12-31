@@ -86,6 +86,22 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }
   }
 
+  Future<void> _changeStatus(HazardReport hazard, HazardStatus next) async {
+    if (next == hazard.status) return;
+    if (next == HazardStatus.resolved) {
+      await _showResolveDialog(hazard);
+      return;
+    }
+    widget.store.updateHazardStatus(hazard.id, next);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Updated "${hazard.title}" to ${next.label}.'),
+        ),
+      );
+    }
+  }
+
   Future<void> _showResolveDialog(HazardReport hazard) async {
     final saved = await showDialog<String>(
       context: context,
@@ -337,35 +353,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                 : null,
                           ),
                           const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isResolved
-                                  ? palette.safeContainer
-                                  : hazard.isRepairRequest
-                                  ? palette.highContainer
-                                  : scheme.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              isResolved
-                                  ? 'Completed'
-                                  : hazard.isRepairRequest
-                                  ? 'Repair Request'
-                                  : 'Damaged',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: isResolved
-                                    ? palette.safe
-                                    : hazard.isRepairRequest
-                                    ? palette.high
-                                    : scheme.onSurfaceVariant,
-                              ),
-                            ),
+                          RepairStatusBadge(
+                            status: hazard.status,
+                            compact: true,
                           ),
                           const Spacer(),
                           Text(
@@ -513,22 +503,80 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       const SizedBox(height: 10),
                       Row(
                         children: [
-                          if (!isResolved)
-                            FilledButton.tonalIcon(
-                              onPressed: () => _showResolveDialog(hazard),
-                              icon: const Icon(
-                                Icons.check_circle_outline,
-                                size: 18,
+                          PopupMenuButton<HazardStatus>(
+                            tooltip: 'Update repair status',
+                            onSelected: (status) =>
+                                _changeStatus(hazard, status),
+                            itemBuilder: (_) => const [
+                              PopupMenuItem(
+                                value: HazardStatus.open,
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.schedule_rounded, size: 18),
+                                    SizedBox(width: 8),
+                                    Text('Pending'),
+                                  ],
+                                ),
                               ),
-                              label: const Text('Mark Completed'),
-                            )
-                          else
-                            OutlinedButton.icon(
-                              onPressed: () =>
-                                  widget.store.reopenHazard(hazard.id),
-                              icon: const Icon(Icons.refresh, size: 18),
-                              label: const Text('Reopen'),
+                              PopupMenuItem(
+                                value: HazardStatus.inProgress,
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.autorenew_rounded, size: 18),
+                                    SizedBox(width: 8),
+                                    Text('In Progress'),
+                                  ],
+                                ),
+                              ),
+                              PopupMenuItem(
+                                value: HazardStatus.resolved,
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.check_circle_rounded, size: 18),
+                                    SizedBox(width: 8),
+                                    Text('Completed'),
+                                  ],
+                                ),
+                              ),
+                            ],
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 9,
+                              ),
+                              decoration: BoxDecoration(
+                                color: scheme.primaryContainer.withValues(
+                                  alpha: 0.7,
+                                ),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.edit_note_rounded,
+                                    size: 18,
+                                    color: scheme.primary,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    'Update Status',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: scheme.primary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Icon(
+                                    Icons.arrow_drop_down_rounded,
+                                    size: 18,
+                                    color: scheme.primary,
+                                  ),
+                                ],
+                              ),
                             ),
+                          ),
                           const Spacer(),
                           IconButton(
                             tooltip: 'Delete entry',

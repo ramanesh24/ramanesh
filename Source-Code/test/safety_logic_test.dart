@@ -192,6 +192,16 @@ void main() {
         store.hazards.firstWhere((h) => h.id == target.id).status,
         HazardStatus.open,
       );
+
+      store.updateHazardStatus(target.id, HazardStatus.inProgress);
+      expect(store.inProgressRepairCount, 1);
+      expect(
+        store.hazards.firstWhere((h) => h.id == target.id).status.label,
+        'In Progress',
+      );
+      expect(HazardStatus.fromName('pending'), HazardStatus.open);
+      expect(HazardStatus.fromName('inProgress'), HazardStatus.inProgress);
+      expect(HazardStatus.fromName('completed'), HazardStatus.resolved);
     });
 
     test('Dashboard KPIs track inspections, damaged equipment, and repairs', () async {

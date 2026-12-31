@@ -119,13 +119,11 @@ class _HazardsScreenState extends State<HazardsScreen> {
 
     final filtered = widget.store.hazards.where((h) {
       final matchesFilter = switch (_filter) {
-        'Open' => h.status == HazardStatus.open,
+        'Open' => h.status.isActive,
         'Resolved' => h.status == HazardStatus.resolved,
         'Critical' =>
-          h.status == HazardStatus.open &&
-              h.severity == SafetySeverity.critical,
-        'High' =>
-          h.status == HazardStatus.open && h.severity == SafetySeverity.high,
+          h.status.isActive && h.severity == SafetySeverity.critical,
+        'High' => h.status.isActive && h.severity == SafetySeverity.high,
         _ => true,
       };
       final matchesQuery =
@@ -253,27 +251,9 @@ class _HazardsScreenState extends State<HazardsScreen> {
                                     : null,
                               ),
                               const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isResolved
-                                      ? palette.safeContainer
-                                      : scheme.surfaceContainerHighest,
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Text(
-                                  hazard.status.label,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: isResolved
-                                        ? palette.safe
-                                        : scheme.onSurfaceVariant,
-                                  ),
-                                ),
+                              RepairStatusBadge(
+                                status: hazard.status,
+                                compact: true,
                               ),
                               const Spacer(),
                               Text(

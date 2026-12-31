@@ -60,7 +60,7 @@ abstract final class ReportService {
       buffer
         ..writeln('- [$tag] ${h.title} (${h.playgroundName})')
         ..writeln(
-          '  Category: ${h.category.label}${h.equipmentName.isNotEmpty ? ' | Equipment: ${h.equipmentName}' : ''} | Reported: ${SafetyFormatters.shortDate(h.reportedAt)}',
+          '  Status: ${h.status.label} | Category: ${h.category.label}${h.equipmentName.isNotEmpty ? ' | Equipment: ${h.equipmentName}' : ''} | Reported: ${SafetyFormatters.shortDate(h.reportedAt)}',
         );
       if (h.description.isNotEmpty) {
         buffer.writeln('  Damage Details: ${h.description}');

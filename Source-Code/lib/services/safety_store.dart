@@ -45,7 +45,12 @@ class SafetyStore extends ChangeNotifier {
     final copy = [..._hazards];
     copy.sort((a, b) {
       if (a.status != b.status) {
-        return a.status == HazardStatus.open ? -1 : 1;
+        int rank(HazardStatus s) => switch (s) {
+          HazardStatus.open => 0,
+          HazardStatus.inProgress => 1,
+          HazardStatus.resolved => 2,
+        };
+        return rank(a.status).compareTo(rank(b.status));
       }
       final severityCompare = b.severity.weight.compareTo(a.severity.weight);
       if (severityCompare != 0) return severityCompare;
@@ -55,7 +60,7 @@ class SafetyStore extends ChangeNotifier {
   }
 
   List<HazardReport> get openHazards =>
-      hazards.where((h) => h.status == HazardStatus.open).toList();
+      hazards.where((h) => h.status.isActive).toList();
 
   List<HazardReport> get criticalOpenHazards => openHazards
       .where(
@@ -66,6 +71,8 @@ class SafetyStore extends ChangeNotifier {
       .toList();
 
   int get openHazardCount => openHazards.length;
+  int get inProgressRepairCount =>
+      _hazards.where((h) => h.status == HazardStatus.inProgress).length;
   int get resolvedHazardCount =>
       _hazards.where((h) => h.status == HazardStatus.resolved).length;
 
@@ -109,9 +116,7 @@ class SafetyStore extends ChangeNotifier {
       inspections.where((r) => r.playgroundId == playgroundId).toList();
 
   int openHazardsForPlayground(String playgroundId) => _hazards
-      .where(
-        (h) => h.playgroundId == playgroundId && h.status == HazardStatus.open,
-      )
+      .where((h) => h.playgroundId == playgroundId && h.status.isActive)
       .length;
 
   void _applySnapshot(DatabaseSnapshot snapshot) {
@@ -336,27 +341,39 @@ class SafetyStore extends ChangeNotifier {
     return hazard;
   }
 
-  void resolveHazard(String id, {String resolutionNote = ''}) {
+  void updateHazardStatus(
+    String id,
+    HazardStatus status, {
+    String? resolutionNote,
+  }) {
     final idx = _hazards.indexWhere((h) => h.id == id);
     if (idx == -1) return;
-    _hazards[idx] = _hazards[idx].copyWith(
-      status: HazardStatus.resolved,
-      resolvedAt: DateTime.now(),
-      resolutionNote: resolutionNote.trim(),
-    );
+    if (status == HazardStatus.resolved) {
+      _hazards[idx] = _hazards[idx].copyWith(
+        status: HazardStatus.resolved,
+        resolvedAt: DateTime.now(),
+        resolutionNote: resolutionNote?.trim() ?? _hazards[idx].resolutionNote,
+      );
+    } else {
+      _hazards[idx] = _hazards[idx].copyWith(
+        status: status,
+        clearResolvedAt: true,
+      );
+    }
     _persist();
     notifyListeners();
   }
 
-  void reopenHazard(String id) {
-    final idx = _hazards.indexWhere((h) => h.id == id);
-    if (idx == -1) return;
-    _hazards[idx] = _hazards[idx].copyWith(
-      status: HazardStatus.open,
-      clearResolvedAt: true,
+  void resolveHazard(String id, {String resolutionNote = ''}) {
+    updateHazardStatus(
+      id,
+      HazardStatus.resolved,
+      resolutionNote: resolutionNote,
     );
-    _persist();
-    notifyListeners();
+  }
+
+  void reopenHazard(String id) {
+    updateHazardStatus(id, HazardStatus.open);
   }
 
   void deleteHazard(String id) {

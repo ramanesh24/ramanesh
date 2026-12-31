@@ -695,4 +695,39 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('Users can update repair status across Pending, In Progress, and Completed', (
+    tester,
+  ) async {
+    final store = await buildStore();
+    await tester.pumpWidget(
+      PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Reports'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pending'), findsWidgets);
+    await tester.tap(find.text('Update Status').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('In Progress'), findsOneWidget);
+    expect(find.text('Completed'), findsWidgets);
+
+    await tester.tap(find.text('In Progress'));
+    await tester.pumpAndSettle();
+
+    expect(store.inProgressRepairCount, 1);
+    final reportsScroll = find.descendant(
+      of: find.byType(ListView),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('In Progress'),
+      250,
+      scrollable: reportsScroll.first,
+    );
+    expect(find.text('In Progress'), findsOneWidget);
+  });
 }
