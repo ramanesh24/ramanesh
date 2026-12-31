@@ -307,8 +307,10 @@ class SafetyStore extends ChangeNotifier {
   HazardReport addHazard({
     required PlaygroundSite playground,
     required EquipmentCategory category,
+    String equipmentName = '',
     required String title,
     required String description,
+    String safetyObservations = '',
     required SafetySeverity severity,
     String? photoPath,
   }) {
@@ -317,8 +319,10 @@ class SafetyStore extends ChangeNotifier {
       playgroundId: playground.id,
       playgroundName: playground.name,
       category: category,
+      equipmentName: equipmentName.trim(),
       title: title.trim(),
       description: description.trim(),
+      safetyObservations: safetyObservations.trim(),
       severity: severity,
       status: HazardStatus.open,
       photoPath: photoPath,

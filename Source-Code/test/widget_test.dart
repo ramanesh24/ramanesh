@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:playgroundlens/app.dart';
+import 'package:playgroundlens/screens/damage_description_screen.dart';
 import 'package:playgroundlens/screens/home_screen.dart';
 import 'package:playgroundlens/screens/inspect_screen.dart';
 import 'package:playgroundlens/screens/playground_details_screen.dart';
@@ -439,4 +440,62 @@ void main() {
     expect(find.text('Camera'), findsOneWidget);
     expect(find.text('Gallery'), findsOneWidget);
   });
+
+  testWidgets(
+    'Damage Description form saves equipment name, details, and observations',
+    (tester) async {
+      final store = await buildStore();
+      await tester.pumpWidget(
+        PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Reports'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Report Hazard'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Damage Description'), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Equipment name'),
+        'Blue Spiral Slide',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Damage details'),
+        'Hairline crack along left sidewall near exit.',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Additional safety observations'),
+        'Coned off landing zone until patched.',
+      );
+
+      final saveBtn = find.text('Save Damage Report');
+      final formScroll = find.descendant(
+        of: find.byType(DamageDescriptionScreen),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(
+        saveBtn,
+        300,
+        scrollable: formScroll.first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(saveBtn);
+      await tester.pumpAndSettle();
+
+      final saved = store.hazards.firstWhere(
+        (h) => h.equipmentName == 'Blue Spiral Slide',
+      );
+      expect(saved.description, 'Hairline crack along left sidewall near exit.');
+      expect(
+        saved.safetyObservations,
+        'Coned off landing zone until patched.',
+      );
+      expect(
+        find.text('Observations: Coned off landing zone until patched.'),
+        findsOneWidget,
+      );
+    },
+  );
 }

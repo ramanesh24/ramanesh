@@ -7,8 +7,10 @@ class HazardReport {
     required this.playgroundName,
     this.inspectionId,
     required this.category,
+    this.equipmentName = '',
     required this.title,
     required this.description,
+    this.safetyObservations = '',
     required this.severity,
     required this.status,
     this.photoPath,
@@ -22,8 +24,10 @@ class HazardReport {
   final String playgroundName;
   final String? inspectionId;
   final EquipmentCategory category;
+  final String equipmentName;
   final String title;
   final String description;
+  final String safetyObservations;
   final SafetySeverity severity;
   final HazardStatus status;
   final String? photoPath;
@@ -32,12 +36,14 @@ class HazardReport {
   final String resolutionNote;
 
   HazardReport copyWith({
+    String? equipmentName,
     HazardStatus? status,
     DateTime? resolvedAt,
     bool clearResolvedAt = false,
     String? resolutionNote,
     SafetySeverity? severity,
     String? description,
+    String? safetyObservations,
     String? photoPath,
     bool clearPhoto = false,
   }) {
@@ -47,8 +53,10 @@ class HazardReport {
       playgroundName: playgroundName,
       inspectionId: inspectionId,
       category: category,
+      equipmentName: equipmentName ?? this.equipmentName,
       title: title,
       description: description ?? this.description,
+      safetyObservations: safetyObservations ?? this.safetyObservations,
       severity: severity ?? this.severity,
       status: status ?? this.status,
       photoPath: clearPhoto ? null : (photoPath ?? this.photoPath),
@@ -64,8 +72,10 @@ class HazardReport {
     'playgroundName': playgroundName,
     'inspectionId': inspectionId,
     'category': category.name,
+    'equipmentName': equipmentName,
     'title': title,
     'description': description,
+    'safetyObservations': safetyObservations,
     'severity': severity.name,
     'status': status.name,
     'photoPath': photoPath,
@@ -81,8 +91,10 @@ class HazardReport {
       playgroundName: json['playgroundName'] as String? ?? 'Unknown Playground',
       inspectionId: json['inspectionId'] as String?,
       category: EquipmentCategory.fromName(json['category'] as String?),
+      equipmentName: json['equipmentName'] as String? ?? '',
       title: json['title'] as String? ?? 'Untitled hazard',
       description: json['description'] as String? ?? '',
+      safetyObservations: json['safetyObservations'] as String? ?? '',
       severity: SafetySeverity.fromName(json['severity'] as String?),
       status: HazardStatus.fromName(json['status'] as String?),
       photoPath: json['photoPath'] as String?,

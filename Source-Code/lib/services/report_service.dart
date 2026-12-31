@@ -59,10 +59,13 @@ abstract final class ReportService {
           '- [${h.severity.label.toUpperCase()}] ${h.title} (${h.playgroundName})',
         )
         ..writeln(
-          '  Category: ${h.category.label} | Reported: ${SafetyFormatters.shortDate(h.reportedAt)}',
+          '  Category: ${h.category.label}${h.equipmentName.isNotEmpty ? ' | Equipment: ${h.equipmentName}' : ''} | Reported: ${SafetyFormatters.shortDate(h.reportedAt)}',
         );
       if (h.description.isNotEmpty) {
-        buffer.writeln('  Details: ${h.description}');
+        buffer.writeln('  Damage Details: ${h.description}');
+      }
+      if (h.safetyObservations.isNotEmpty) {
+        buffer.writeln('  Safety Observations: ${h.safetyObservations}');
       }
       buffer.writeln();
     }

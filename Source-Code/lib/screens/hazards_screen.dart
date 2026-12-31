@@ -7,6 +7,7 @@ import '../utils/formatters.dart';
 import '../widgets/photo_attachment_tile.dart';
 import '../widgets/report_dialog.dart';
 import '../widgets/safety_badges.dart';
+import 'damage_description_screen.dart';
 
 class HazardsScreen extends StatefulWidget {
   const HazardsScreen({
@@ -87,166 +88,25 @@ class _HazardsScreenState extends State<HazardsScreen> {
     if (sites.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Add a playground site in the Inspect tab first.'),
+          content: Text('Add a playground site in the Inspection tab first.'),
         ),
       );
       return;
     }
 
-    final titleCtrl = TextEditingController();
-    final descCtrl = TextEditingController();
-    var selectedSite = sites.first;
-    var category = EquipmentCategory.surfacing;
-    var severity = SafetySeverity.high;
-    String? photoPath;
-
-    final saved = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            4,
-            20,
-            MediaQuery.of(context).viewInsets.bottom + 20,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Quick Hazard Report',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Flag an immediate safety concern without running a full checklist.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                DropdownButtonFormField<String>(
-                  initialValue: selectedSite.id,
-                  decoration: const InputDecoration(labelText: 'Playground'),
-                  items: sites
-                      .map(
-                        (s) => DropdownMenuItem(value: s.id, child: Text(s.name)),
-                      )
-                      .toList(),
-                  onChanged: (value) {
-                    final match = sites.firstWhere((s) => s.id == value);
-                    setSheetState(() => selectedSite = match);
-                  },
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<EquipmentCategory>(
-                  initialValue: category,
-                  decoration: const InputDecoration(
-                    labelText: 'Equipment category',
-                  ),
-                  items: EquipmentCategory.values
-                      .map(
-                        (c) => DropdownMenuItem(
-                          value: c,
-                          child: Row(
-                            children: [
-                              Icon(c.icon, size: 18),
-                              const SizedBox(width: 8),
-                              Text(c.label),
-                            ],
-                          ),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (value) {
-                    if (value != null) {
-                      setSheetState(() => category = value);
-                    }
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: titleCtrl,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: 'Hazard title',
-                    hintText: 'e.g., Broken glass near slide exit',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: descCtrl,
-                  minLines: 2,
-                  maxLines: 3,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: 'Details & exact spot',
-                    hintText: 'Help maintenance locate and fix it quickly',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Severity',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  children: SafetySeverity.values.map((sev) {
-                    return ChoiceChip(
-                      label: Text(sev.label),
-                      selected: severity == sev,
-                      visualDensity: VisualDensity.compact,
-                      onSelected: (_) => setSheetState(() => severity = sev),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 12),
-                PhotoAttachmentControl(
-                  label: 'Damage photo (Camera or Gallery)',
-                  photoPath: photoPath,
-                  onPhotoSelected: (path) =>
-                      setSheetState(() => photoPath = path),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () {
-                      if (titleCtrl.text.trim().isEmpty) return;
-                      widget.store.addHazard(
-                        playground: selectedSite,
-                        category: category,
-                        title: titleCtrl.text,
-                        description: descCtrl.text,
-                        severity: severity,
-                        photoPath: photoPath,
-                      );
-                      Navigator.pop(sheetContext, true);
-                    },
-                    icon: const Icon(Icons.report_problem_outlined),
-                    label: const Text('Log Hazard'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+    final saved = await Navigator.push<HazardReport>(
+      context,
+      MaterialPageRoute<HazardReport>(
+        builder: (_) => DamageDescriptionScreen(store: widget.store),
       ),
     );
-    titleCtrl.dispose();
-    descCtrl.dispose();
-    if (saved == true && mounted) {
+    if (saved != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Hazard logged to action tracker.')),
+        SnackBar(
+          content: Text(
+            'Logged damage report for "${saved.equipmentName.isNotEmpty ? saved.equipmentName : saved.title}".',
+          ),
+        ),
       );
     }
   }
@@ -453,7 +313,16 @@ class _HazardsScreenState extends State<HazardsScreen> {
                                         const SizedBox(width: 5),
                                         Expanded(
                                           child: Text(
-                                            '${hazard.playgroundName} · ${hazard.category.label}',
+                                            [
+                                              hazard.playgroundName,
+                                              hazard.category.label,
+                                              if (hazard
+                                                      .equipmentName
+                                                      .isNotEmpty &&
+                                                  hazard.equipmentName !=
+                                                      hazard.title)
+                                                hazard.equipmentName,
+                                            ].join(' · '),
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .bodySmall
@@ -487,6 +356,27 @@ class _HazardsScreenState extends State<HazardsScreen> {
                                     color: scheme.onSurfaceVariant,
                                     height: 1.35,
                                   ),
+                            ),
+                          ],
+                          if (hazard.safetyObservations.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: scheme.primaryContainer.withValues(
+                                  alpha: 0.45,
+                                ),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                'Observations: ${hazard.safetyObservations}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: scheme.onPrimaryContainer,
+                                ),
+                              ),
                             ),
                           ],
                           if (isResolved &&
