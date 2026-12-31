@@ -8,6 +8,7 @@ import 'screens/inspect_screen.dart';
 import 'screens/inspection_detail_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/playgrounds_screen.dart';
+import 'screens/registration_screen.dart';
 import 'screens/settings_sheet.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
@@ -54,8 +55,30 @@ class _PlaygroundLensAppState extends State<PlaygroundLensApp> {
         builder: (context) => LoginScreen(
           store: widget.store,
           onAuthenticated: () {
-            _navigatorKey.currentState!.pop();
+            _navigatorKey.currentState!.popUntil((route) => route.isFirst);
             setState(() => _showingWelcome = false);
+          },
+          onOpenRegister: () {
+            _navigatorKey.currentState!.pop();
+            _openRegistration();
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openRegistration() {
+    _navigatorKey.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (context) => RegistrationScreen(
+          store: widget.store,
+          onRegistered: () {
+            _navigatorKey.currentState!.popUntil((route) => route.isFirst);
+            setState(() => _showingWelcome = false);
+          },
+          onOpenLogin: () {
+            _navigatorKey.currentState!.pop();
+            _openLogin();
           },
         ),
       ),
@@ -102,6 +125,7 @@ class _PlaygroundLensAppState extends State<PlaygroundLensApp> {
                       setState(() => _showingWelcome = false);
                     },
                     onLogin: _openLogin,
+                    onRegister: _openRegistration,
                   )
                 : Builder(
                     key: const ValueKey('main_shell'),

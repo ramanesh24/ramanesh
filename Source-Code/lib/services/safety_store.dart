@@ -20,6 +20,7 @@ class SafetyStore extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   bool _hasCompletedOnboarding = false;
   String? _accountEmail;
+  String? _accountPhone;
 
   static Future<SafetyStore> create() async {
     final database = await LocalDatabase.open();
@@ -78,6 +79,7 @@ class SafetyStore extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   bool get hasCompletedOnboarding => _hasCompletedOnboarding;
   String? get accountEmail => _accountEmail;
+  String? get accountPhone => _accountPhone;
 
   PlaygroundSite? findPlayground(String id) {
     for (final site in _playgrounds) {
@@ -103,6 +105,7 @@ class SafetyStore extends ChangeNotifier {
     _themeMode = snapshot.themeMode;
     _hasCompletedOnboarding = snapshot.hasCompletedOnboarding;
     _accountEmail = snapshot.accountEmail;
+    _accountPhone = snapshot.accountPhone;
   }
 
   Future<void> _persist() {
@@ -115,11 +118,30 @@ class SafetyStore extends ChangeNotifier {
         themeMode: _themeMode,
         hasCompletedOnboarding: _hasCompletedOnboarding,
         accountEmail: _accountEmail,
+        accountPhone: _accountPhone,
       ),
     );
   }
 
   void completeOnboarding() {
+    _hasCompletedOnboarding = true;
+    _persist();
+    notifyListeners();
+  }
+
+  void registerLocal({
+    required String name,
+    required String email,
+    required String phone,
+  }) {
+    final trimmedName = name.trim();
+    final trimmedEmail = email.trim();
+    final trimmedPhone = phone.trim();
+    if (trimmedName.isNotEmpty) {
+      _inspectorName = trimmedName;
+    }
+    _accountEmail = trimmedEmail.isEmpty ? null : trimmedEmail;
+    _accountPhone = trimmedPhone.isEmpty ? null : trimmedPhone;
     _hasCompletedOnboarding = true;
     _persist();
     notifyListeners();

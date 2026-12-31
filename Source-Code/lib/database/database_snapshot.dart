@@ -12,6 +12,7 @@ class DatabaseSnapshot {
     this.themeMode = ThemeMode.system,
     this.hasCompletedOnboarding = false,
     this.accountEmail,
+    this.accountPhone,
   });
 
   static const int currentSchemaVersion = 1;
@@ -25,6 +26,7 @@ class DatabaseSnapshot {
   final ThemeMode themeMode;
   final bool hasCompletedOnboarding;
   final String? accountEmail;
+  final String? accountPhone;
 
   bool get isEmpty =>
       playgrounds.isEmpty && inspections.isEmpty && hazards.isEmpty;
@@ -38,6 +40,7 @@ class DatabaseSnapshot {
     'themeMode': themeMode.name,
     'hasCompletedOnboarding': hasCompletedOnboarding,
     'accountEmail': accountEmail,
+    'accountPhone': accountPhone,
   };
 
   factory DatabaseSnapshot.fromJson(Map<String, dynamic> json) {
@@ -69,6 +72,7 @@ class DatabaseSnapshot {
       hasCompletedOnboarding:
           json['hasCompletedOnboarding'] as bool? ?? false,
       accountEmail: json['accountEmail'] as String?,
+      accountPhone: json['accountPhone'] as String?,
     );
   }
 }

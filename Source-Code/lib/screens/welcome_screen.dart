@@ -8,10 +8,12 @@ class WelcomeScreen extends StatelessWidget {
     super.key,
     required this.onGetStarted,
     required this.onLogin,
+    this.onRegister,
   });
 
   final VoidCallback onGetStarted;
   final VoidCallback onLogin;
+  final VoidCallback? onRegister;
 
   @override
   Widget build(BuildContext context) {
@@ -240,6 +242,13 @@ class WelcomeScreen extends StatelessWidget {
                       label: const Text('Login'),
                     ),
                   ),
+                  if (onRegister != null) ...[
+                    const SizedBox(height: 4),
+                    TextButton(
+                      onPressed: onRegister,
+                      child: const Text('New here? Create an account'),
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -9,10 +9,12 @@ class LoginScreen extends StatefulWidget {
     super.key,
     required this.store,
     required this.onAuthenticated,
+    this.onOpenRegister,
   });
 
   final SafetyStore store;
   final VoidCallback onAuthenticated;
+  final VoidCallback? onOpenRegister;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -183,7 +185,25 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            if (widget.onOpenRegister != null) ...[
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Don\'t have an account?',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: widget.onOpenRegister,
+                    child: const Text('Register'),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(

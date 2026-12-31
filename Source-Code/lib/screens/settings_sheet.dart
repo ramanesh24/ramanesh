@@ -98,12 +98,17 @@ Future<void> showSettingsSheet(
                 ],
               ),
               const SizedBox(height: 16),
-              if (store.accountEmail != null) ...[
+              if (store.accountEmail != null || store.accountPhone != null) ...[
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.verified_user_outlined),
                   title: Text(store.inspectorName),
-                  subtitle: Text(store.accountEmail!),
+                  subtitle: Text(
+                    [
+                      if (store.accountEmail != null) store.accountEmail!,
+                      if (store.accountPhone != null) store.accountPhone!,
+                    ].join(' · '),
+                  ),
                 ),
                 const Divider(),
               ],

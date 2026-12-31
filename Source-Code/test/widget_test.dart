@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:playgroundlens/app.dart';
 import 'package:playgroundlens/screens/inspect_screen.dart';
+import 'package:playgroundlens/screens/registration_screen.dart';
 import 'package:playgroundlens/services/safety_store.dart';
 import 'package:playgroundlens/widgets/safety_badges.dart';
 
@@ -111,6 +112,56 @@ void main() {
       find.textContaining('Password reset requested for alex@school.edu'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Registration screen validates and creates local profile', (
+    tester,
+  ) async {
+    final store = await buildStore();
+    await tester.pumpWidget(
+      PlaygroundLensApp(store: store, showSplash: false, showWelcome: true),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Register'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Join PlaygroundLens'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full name'),
+      'Elena Gomez',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email address'),
+      'elena@community.org',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Phone number'),
+      '+1 555 234 5678',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'safe2026',
+    );
+
+    final createBtn = find.widgetWithText(FilledButton, 'Create Account');
+    final regScroll = find.descendant(
+      of: find.byType(RegistrationScreen),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(createBtn, 300, scrollable: regScroll.first);
+    await tester.pumpAndSettle();
+    await tester.tap(createBtn);
+    await tester.pumpAndSettle();
+
+    expect(store.inspectorName, 'Elena Gomez');
+    expect(store.accountEmail, 'elena@community.org');
+    expect(store.accountPhone, '+1 555 234 5678');
+    expect(store.hasCompletedOnboarding, isTrue);
+    expect(find.text('Start Equipment Inspection'), findsOneWidget);
   });
 
   testWidgets('Home dashboard displays PlaygroundLens branding and metrics', (
