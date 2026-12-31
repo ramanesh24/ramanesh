@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:playgroundlens/app.dart';
 import 'package:playgroundlens/screens/inspect_screen.dart';
 import 'package:playgroundlens/services/safety_store.dart';
+import 'package:playgroundlens/widgets/safety_badges.dart';
 
 void main() {
   Future<SafetyStore> buildStore() async {
@@ -13,11 +14,34 @@ void main() {
     return SafetyStore.createWithPrefs(prefs);
   }
 
-  testWidgets('Home dashboard displays PlaygroundLens branding and metrics', (
+  testWidgets('Splash screen shows logo, title, and transitions to Home', (
     tester,
   ) async {
     final store = await buildStore();
     await tester.pumpWidget(PlaygroundLensApp(store: store));
+    await tester.pump(const Duration(milliseconds: 800));
+
+    expect(find.byType(PlaygroundLensLogo), findsOneWidget);
+    expect(find.text('PlaygroundLens'), findsOneWidget);
+    expect(
+      find.text('Inspect equipment. Protect every play.'),
+      findsOneWidget,
+    );
+
+    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Start Equipment Inspection'), findsOneWidget);
+    expect(find.text('Needs attention'), findsOneWidget);
+  });
+
+  testWidgets('Home dashboard displays PlaygroundLens branding and metrics', (
+    tester,
+  ) async {
+    final store = await buildStore();
+    await tester.pumpWidget(
+      PlaygroundLensApp(store: store, showSplash: false),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('PlaygroundLens'), findsOneWidget);
@@ -36,7 +60,9 @@ void main() {
     tester,
   ) async {
     final store = await buildStore();
-    await tester.pumpWidget(PlaygroundLensApp(store: store));
+    await tester.pumpWidget(
+      PlaygroundLensApp(store: store, showSplash: false),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Inspect'));
@@ -62,7 +88,9 @@ void main() {
     final store = await buildStore();
     final initialCount = store.inspections.length;
 
-    await tester.pumpWidget(PlaygroundLensApp(store: store));
+    await tester.pumpWidget(
+      PlaygroundLensApp(store: store, showSplash: false),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Inspect'));
@@ -73,7 +101,11 @@ void main() {
       matching: find.byType(Scrollable),
     );
     final passRest = find.text('Pass rest');
-    await tester.scrollUntilVisible(passRest, 300, scrollable: inspectScroll.first);
+    await tester.scrollUntilVisible(
+      passRest,
+      300,
+      scrollable: inspectScroll.first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(passRest);
     await tester.pumpAndSettle();
@@ -96,7 +128,9 @@ void main() {
     tester,
   ) async {
     final store = await buildStore();
-    await tester.pumpWidget(PlaygroundLensApp(store: store));
+    await tester.pumpWidget(
+      PlaygroundLensApp(store: store, showSplash: false),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Hazards'));

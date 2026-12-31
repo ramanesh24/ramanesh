@@ -8,13 +8,19 @@ import 'screens/inspect_screen.dart';
 import 'screens/inspection_detail_screen.dart';
 import 'screens/playgrounds_screen.dart';
 import 'screens/settings_sheet.dart';
+import 'screens/splash_screen.dart';
 import 'services/safety_store.dart';
 import 'theme/app_theme.dart';
 
 class PlaygroundLensApp extends StatefulWidget {
-  const PlaygroundLensApp({super.key, required this.store});
+  const PlaygroundLensApp({
+    super.key,
+    required this.store,
+    this.showSplash = true,
+  });
 
   final SafetyStore store;
+  final bool showSplash;
 
   @override
   State<PlaygroundLensApp> createState() => _PlaygroundLensAppState();
@@ -23,6 +29,7 @@ class PlaygroundLensApp extends StatefulWidget {
 class _PlaygroundLensAppState extends State<PlaygroundLensApp> {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   int _selectedIndex = 0;
+  late bool _showingSplash = widget.showSplash;
 
   void _openInspection(InspectionRecord record) {
     _navigatorKey.currentState!.push(
@@ -56,8 +63,20 @@ class _PlaygroundLensAppState extends State<PlaygroundLensApp> {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: widget.store.themeMode,
-          home: Builder(
-            builder: (scaffoldContext) => Scaffold(
+          home: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 420),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            child: _showingSplash
+                ? SplashScreen(
+                    key: const ValueKey('splash'),
+                    onFinished: () {
+                      if (mounted) setState(() => _showingSplash = false);
+                    },
+                  )
+                : Builder(
+                    key: const ValueKey('main_shell'),
+                    builder: (scaffoldContext) => Scaffold(
               body: IndexedStack(
                 index: _selectedIndex,
                 children: [
@@ -127,6 +146,7 @@ class _PlaygroundLensAppState extends State<PlaygroundLensApp> {
               ),
             ),
           ),
+        ),
         );
       },
     );
