@@ -177,6 +177,10 @@ class _PlaygroundLensAppState extends State<PlaygroundLensApp> {
                     onOpenLogin: _openLogin,
                     onOpenRegister: _openRegistration,
                     onShowWelcome: () => setState(() => _showingWelcome = true),
+                    onLogout: () => setState(() {
+                      _selectedIndex = 0;
+                      _showingWelcome = true;
+                    }),
                   ),
                 ],
               ),

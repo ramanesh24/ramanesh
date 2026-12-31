@@ -22,6 +22,9 @@ class SafetyStore extends ChangeNotifier {
   bool _hasCompletedOnboarding = false;
   String? _accountEmail;
   String? _accountPhone;
+  bool _notifyDamageReports = true;
+  bool _notifyPendingRepairs = true;
+  bool _notifyCompletedMaintenance = true;
 
   static Future<SafetyStore> create() async {
     final database = await LocalDatabase.open();
@@ -114,6 +117,9 @@ class SafetyStore extends ChangeNotifier {
   bool get hasCompletedOnboarding => _hasCompletedOnboarding;
   String? get accountEmail => _accountEmail;
   String? get accountPhone => _accountPhone;
+  bool get notifyDamageReports => _notifyDamageReports;
+  bool get notifyPendingRepairs => _notifyPendingRepairs;
+  bool get notifyCompletedMaintenance => _notifyCompletedMaintenance;
 
   PlaygroundSite? findPlayground(String id) {
     for (final site in _playgrounds) {
@@ -139,6 +145,9 @@ class SafetyStore extends ChangeNotifier {
     _hasCompletedOnboarding = snapshot.hasCompletedOnboarding;
     _accountEmail = snapshot.accountEmail;
     _accountPhone = snapshot.accountPhone;
+    _notifyDamageReports = snapshot.notifyDamageReports;
+    _notifyPendingRepairs = snapshot.notifyPendingRepairs;
+    _notifyCompletedMaintenance = snapshot.notifyCompletedMaintenance;
   }
 
   Future<void> _persist() {
@@ -153,8 +162,34 @@ class SafetyStore extends ChangeNotifier {
         hasCompletedOnboarding: _hasCompletedOnboarding,
         accountEmail: _accountEmail,
         accountPhone: _accountPhone,
+        notifyDamageReports: _notifyDamageReports,
+        notifyPendingRepairs: _notifyPendingRepairs,
+        notifyCompletedMaintenance: _notifyCompletedMaintenance,
       ),
     );
+  }
+
+  void setNotificationPreferences({
+    bool? damageReports,
+    bool? pendingRepairs,
+    bool? completedMaintenance,
+  }) {
+    if (damageReports != null) _notifyDamageReports = damageReports;
+    if (pendingRepairs != null) _notifyPendingRepairs = pendingRepairs;
+    if (completedMaintenance != null) {
+      _notifyCompletedMaintenance = completedMaintenance;
+    }
+    _persist();
+    notifyListeners();
+  }
+
+  void logoutLocal() {
+    _accountEmail = null;
+    _accountPhone = null;
+    _inspectorName = DatabaseSnapshot.defaultInspectorName;
+    _hasCompletedOnboarding = false;
+    _persist();
+    notifyListeners();
   }
 
   void completeOnboarding() {
@@ -421,6 +456,12 @@ class SafetyStore extends ChangeNotifier {
     required String message,
     required String playgroundName,
   }) {
+    final allowed = switch (type) {
+      NotificationType.damageReport => _notifyDamageReports,
+      NotificationType.pendingRepair => _notifyPendingRepairs,
+      NotificationType.completedMaintenance => _notifyCompletedMaintenance,
+    };
+    if (!allowed) return;
     _notifications.insert(
       0,
       AppNotification(

@@ -8,6 +8,7 @@ import 'package:playgroundlens/screens/damage_description_screen.dart';
 import 'package:playgroundlens/screens/home_screen.dart';
 import 'package:playgroundlens/screens/inspect_screen.dart';
 import 'package:playgroundlens/screens/playground_details_screen.dart';
+import 'package:playgroundlens/screens/profile_screen.dart';
 import 'package:playgroundlens/screens/registration_screen.dart';
 import 'package:playgroundlens/screens/repair_request_screen.dart';
 import 'package:playgroundlens/screens/safety_inspection_screen.dart';
@@ -245,7 +246,16 @@ void main() {
 
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
-      expect(find.text('Profile'), findsWidgets);
+      expect(find.text('Profile & Settings'), findsOneWidget);
+      final profileScroll = find.descendant(
+        of: find.byType(ProfileScreen),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(
+        find.text('Safety guide & calculators'),
+        220,
+        scrollable: profileScroll.first,
+      );
       expect(find.text('Safety guide & calculators'), findsOneWidget);
       expect(find.text('Managed playgrounds'), findsOneWidget);
     },
@@ -754,4 +764,65 @@ void main() {
     expect(store.unreadNotificationCount, 0);
     expect(find.text('Notifications'), findsOneWidget);
   });
+
+  testWidgets(
+    'Profile & Settings displays user info, notification settings, app details, and Logout',
+    (tester) async {
+      final store = await buildStore();
+      store.registerLocal(
+        name: 'Jordan Lee',
+        email: 'jordan@park.org',
+        phone: '+1 555 987 6543',
+      );
+
+      await tester.pumpWidget(
+        PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Profile & Settings'), findsOneWidget);
+      expect(find.text('User Information'), findsOneWidget);
+      expect(find.text('Jordan Lee'), findsOneWidget);
+      expect(find.text('jordan@park.org'), findsOneWidget);
+
+      final scroll = find.descendant(
+        of: find.byType(ProfileScreen),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(
+        find.text('Notification Settings'),
+        220,
+        scrollable: scroll.first,
+      );
+      expect(find.text('Notification Settings'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('App Details'),
+        250,
+        scrollable: scroll.first,
+      );
+      expect(find.text('App Details'), findsOneWidget);
+      expect(find.text('1.0.0'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Logout'),
+        250,
+        scrollable: scroll.first,
+      );
+      await tester.ensureVisible(find.text('Logout'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Logout'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Logout?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Logout'));
+      await tester.pumpAndSettle();
+
+      expect(store.accountEmail, isNull);
+      expect(find.text('Keep Every Playground Safe for Kids'), findsOneWidget);
+    },
+  );
 }

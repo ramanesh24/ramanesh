@@ -269,6 +269,29 @@ void main() {
 
       store.markAllNotificationsRead();
       expect(store.unreadNotificationCount, 0);
+
+      // Preference toggle suppresses matching alerts
+      store.setNotificationPreferences(damageReports: false);
+      final before = store.notifications.length;
+      store.addHazard(
+        playground: site,
+        category: EquipmentCategory.swings,
+        title: 'Muted hazard',
+        description: 'Should not create notification.',
+        severity: SafetySeverity.low,
+      );
+      expect(store.notifications.length, before);
+
+      // logoutLocal clears signed-in account info and onboarding state
+      store.registerLocal(
+        name: 'Sam',
+        email: 'sam@park.org',
+        phone: '5551234567',
+      );
+      store.logoutLocal();
+      expect(store.accountEmail, isNull);
+      expect(store.accountPhone, isNull);
+      expect(store.hasCompletedOnboarding, isFalse);
     });
   });
 }

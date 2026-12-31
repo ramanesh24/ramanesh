@@ -14,6 +14,9 @@ class DatabaseSnapshot {
     this.hasCompletedOnboarding = false,
     this.accountEmail,
     this.accountPhone,
+    this.notifyDamageReports = true,
+    this.notifyPendingRepairs = true,
+    this.notifyCompletedMaintenance = true,
   });
 
   static const int currentSchemaVersion = 1;
@@ -29,6 +32,9 @@ class DatabaseSnapshot {
   final bool hasCompletedOnboarding;
   final String? accountEmail;
   final String? accountPhone;
+  final bool notifyDamageReports;
+  final bool notifyPendingRepairs;
+  final bool notifyCompletedMaintenance;
 
   bool get isEmpty =>
       playgrounds.isEmpty && inspections.isEmpty && hazards.isEmpty;
@@ -44,6 +50,9 @@ class DatabaseSnapshot {
     'hasCompletedOnboarding': hasCompletedOnboarding,
     'accountEmail': accountEmail,
     'accountPhone': accountPhone,
+    'notifyDamageReports': notifyDamageReports,
+    'notifyPendingRepairs': notifyPendingRepairs,
+    'notifyCompletedMaintenance': notifyCompletedMaintenance,
   };
 
   factory DatabaseSnapshot.fromJson(Map<String, dynamic> json) {
@@ -80,6 +89,10 @@ class DatabaseSnapshot {
           json['hasCompletedOnboarding'] as bool? ?? false,
       accountEmail: json['accountEmail'] as String?,
       accountPhone: json['accountPhone'] as String?,
+      notifyDamageReports: json['notifyDamageReports'] as bool? ?? true,
+      notifyPendingRepairs: json['notifyPendingRepairs'] as bool? ?? true,
+      notifyCompletedMaintenance:
+          json['notifyCompletedMaintenance'] as bool? ?? true,
     );
   }
 }
