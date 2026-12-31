@@ -104,14 +104,16 @@ class InspectionRecord {
   final InspectionVerdict verdict;
 
   int get passCount => results.where((r) => r.status == CheckStatus.pass).length;
-  int get issueCount =>
+  int get safeCount => passCount;
+  int get needsRepairCount =>
+      results.where((r) => r.status == CheckStatus.needsRepair).length;
+  int get damagedCount =>
       results.where((r) => r.status == CheckStatus.issue).length;
+  int get issueCount => results.where((r) => r.status.isFlagged).length;
   int get naCount => results.where((r) => r.status == CheckStatus.na).length;
   int get criticalIssueCount => results
       .where(
-        (r) =>
-            r.status == CheckStatus.issue &&
-            r.severity == SafetySeverity.critical,
+        (r) => r.status.isFlagged && r.severity == SafetySeverity.critical,
       )
       .length;
 

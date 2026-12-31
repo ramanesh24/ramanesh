@@ -210,6 +210,76 @@ class SeverityBadge extends StatelessWidget {
   }
 }
 
+class ConditionStatusBadge extends StatelessWidget {
+  const ConditionStatusBadge({
+    super.key,
+    required this.status,
+    this.compact = false,
+  });
+
+  final CheckStatus status;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final palette = context.safetyColors;
+    final (fg, bg, icon) = switch (status) {
+      CheckStatus.pass => (
+        palette.safe,
+        palette.safeContainer,
+        Icons.check_circle_rounded,
+      ),
+      CheckStatus.needsRepair => (
+        palette.medium,
+        palette.mediumContainer,
+        Icons.build_circle_rounded,
+      ),
+      CheckStatus.issue => (
+        palette.critical,
+        palette.criticalContainer,
+        Icons.error_rounded,
+      ),
+      CheckStatus.na => (
+        scheme.onSurfaceVariant,
+        scheme.surfaceContainerHighest,
+        Icons.remove_circle_outline_rounded,
+      ),
+      CheckStatus.pending => (
+        scheme.onSurfaceVariant,
+        scheme.surfaceContainerHighest,
+        Icons.radio_button_unchecked_rounded,
+      ),
+    };
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 10,
+        vertical: compact ? 3 : 5,
+      ),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: compact ? 13 : 14, color: fg),
+          const SizedBox(width: 4),
+          Text(
+            status.label,
+            style: TextStyle(
+              color: fg,
+              fontSize: compact ? 11 : 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class VerdictBadge extends StatelessWidget {
   const VerdictBadge({super.key, required this.verdict});
 

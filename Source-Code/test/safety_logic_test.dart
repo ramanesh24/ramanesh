@@ -68,6 +68,31 @@ void main() {
       expect(scored.verdict, InspectionVerdict.safe);
     });
 
+    test('calculateScore handles Safe, Needs Repair, and Damaged conditions', () {
+      final results = [
+        const InspectionCheckResult(
+          templateId: '1',
+          title: 'Swing seat',
+          category: EquipmentCategory.swings,
+          status: CheckStatus.pass,
+          severity: SafetySeverity.high,
+        ),
+        const InspectionCheckResult(
+          templateId: '2',
+          title: 'Seesaw handle',
+          category: EquipmentCategory.seesawSpinner,
+          status: CheckStatus.needsRepair,
+          severity: SafetySeverity.medium,
+        ),
+      ];
+      final scored = SafetyFormatters.calculateScore(results);
+      expect(scored.scorePercent, 75);
+      expect(scored.verdict, InspectionVerdict.monitor);
+      expect(CheckStatus.fromName('safe'), CheckStatus.pass);
+      expect(CheckStatus.fromName('damaged'), CheckStatus.issue);
+      expect(CheckStatus.fromName('needsRepair'), CheckStatus.needsRepair);
+    });
+
     test('evaluateEntrapmentGap flags 3.5 to 9.0 inch danger zone', () {
       expect(SafetyCatalog.evaluateEntrapmentGap(3.0).isHazard, isFalse);
       expect(SafetyCatalog.evaluateEntrapmentGap(3.5).isHazard, isTrue);

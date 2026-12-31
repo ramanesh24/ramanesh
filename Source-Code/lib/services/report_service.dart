@@ -11,18 +11,16 @@ abstract final class ReportService {
       ..writeln('Inspector: ${record.inspectorName}')
       ..writeln('Safety Score: ${record.scorePercent}% (${record.verdict.label})')
       ..writeln(
-        'Summary: ${record.passCount} Pass · ${record.issueCount} Issue · ${record.naCount} N/A',
+        'Summary: ${record.safeCount} Safe · ${record.needsRepairCount} Needs Repair · ${record.damagedCount} Damaged · ${record.naCount} N/A',
       )
       ..writeln();
 
-    final issues = record.results
-        .where((r) => r.status == CheckStatus.issue)
-        .toList();
+    final issues = record.results.where((r) => r.status.isFlagged).toList();
     if (issues.isNotEmpty) {
-      buffer.writeln('ISSUES FLAGGED:');
+      buffer.writeln('EQUIPMENT CONDITIONS FLAGGED:');
       for (final issue in issues) {
         buffer.writeln(
-          '- [${issue.severity.label.toUpperCase()}] ${issue.category.label}: ${issue.title}',
+          '- [${issue.status.label.toUpperCase()} / ${issue.severity.label.toUpperCase()}] ${issue.category.label}: ${issue.title}',
         );
         if (issue.note.trim().isNotEmpty) {
           buffer.writeln('  Note: ${issue.note.trim()}');

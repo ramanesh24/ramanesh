@@ -266,8 +266,11 @@ class SafetyStore extends ChangeNotifier {
     if (createHazardsFromIssues) {
       var offset = 0;
       for (final result in results) {
-        if (result.status == CheckStatus.issue) {
+        if (result.status.isFlagged) {
           offset++;
+          final prefix = result.status == CheckStatus.needsRepair
+              ? 'Needs repair'
+              : 'Damaged';
           _hazards.insert(
             0,
             HazardReport(
@@ -278,8 +281,8 @@ class SafetyStore extends ChangeNotifier {
               category: result.category,
               title: result.title,
               description: result.note.trim().isEmpty
-                  ? 'Flagged during ${record.playgroundName} safety inspection.'
-                  : result.note.trim(),
+                  ? '$prefix — flagged during ${record.playgroundName} safety inspection.'
+                  : '$prefix — ${result.note.trim()}',
               severity: result.severity,
               status: HazardStatus.open,
               photoPath: result.photoPath,

@@ -537,19 +537,23 @@ class _InspectScreenState extends State<InspectScreen> {
               ),
               ...sectionItems.map((template) {
             final result = _draftResults[template.id]!;
-            final isIssue = result.status == CheckStatus.issue;
+            final isFlagged = result.status.isFlagged;
+            final isDamaged = result.status == CheckStatus.issue;
+            final isNeedsRepair = result.status == CheckStatus.needsRepair;
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Card(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
                   side: BorderSide(
-                    color: isIssue
-                        ? palette.critical.withValues(alpha: 0.65)
+                    color: isDamaged
+                        ? palette.critical.withValues(alpha: 0.7)
+                        : isNeedsRepair
+                        ? palette.medium.withValues(alpha: 0.75)
                         : result.status == CheckStatus.pass
-                        ? palette.safe.withValues(alpha: 0.45)
+                        ? palette.safe.withValues(alpha: 0.5)
                         : palette.subtleBorder,
-                    width: isIssue ? 1.5 : 1,
+                    width: isFlagged ? 1.5 : 1,
                   ),
                 ),
                 child: Padding(
@@ -575,10 +579,16 @@ class _InspectScreenState extends State<InspectScreen> {
                                   ),
                             ),
                           ),
-                          SeverityBadge(
-                            severity: result.severity,
-                            compact: true,
-                          ),
+                          if (result.status != CheckStatus.pending)
+                            ConditionStatusBadge(
+                              status: result.status,
+                              compact: true,
+                            )
+                          else
+                            SeverityBadge(
+                              severity: result.severity,
+                              compact: true,
+                            ),
                         ],
                       ),
                       const SizedBox(height: 8),
@@ -622,7 +632,7 @@ class _InspectScreenState extends State<InspectScreen> {
                       Row(
                         children: [
                           _StatusChoiceButton(
-                            label: 'Pass',
+                            label: 'Safe',
                             icon: Icons.check_circle_outline_rounded,
                             selected: result.status == CheckStatus.pass,
                             color: palette.safe,
@@ -632,11 +642,26 @@ class _InspectScreenState extends State<InspectScreen> {
                               (c) => c.copyWith(status: CheckStatus.pass),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 6),
                           _StatusChoiceButton(
-                            label: 'Issue',
+                            label: 'Needs Repair',
+                            shortLabel: 'Repair',
+                            icon: Icons.build_circle_outlined,
+                            selected: isNeedsRepair,
+                            color: palette.medium,
+                            container: palette.mediumContainer,
+                            onTap: () => _updateResult(
+                              template,
+                              (c) => c.copyWith(
+                                status: CheckStatus.needsRepair,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          _StatusChoiceButton(
+                            label: 'Damaged',
                             icon: Icons.error_outline_rounded,
-                            selected: isIssue,
+                            selected: isDamaged,
                             color: palette.critical,
                             container: palette.criticalContainer,
                             onTap: () => _updateResult(
@@ -644,7 +669,7 @@ class _InspectScreenState extends State<InspectScreen> {
                               (c) => c.copyWith(status: CheckStatus.issue),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 6),
                           _StatusChoiceButton(
                             label: 'N/A',
                             icon: Icons.remove_circle_outline_rounded,
@@ -658,7 +683,7 @@ class _InspectScreenState extends State<InspectScreen> {
                           ),
                         ],
                       ),
-                      if (isIssue) ...[
+                      if (isFlagged) ...[
                         const SizedBox(height: 12),
                         Divider(color: palette.subtleBorder, height: 1),
                         const SizedBox(height: 12),
@@ -790,6 +815,7 @@ class _InspectScreenState extends State<InspectScreen> {
 class _StatusChoiceButton extends StatelessWidget {
   const _StatusChoiceButton({
     required this.label,
+    this.shortLabel,
     required this.icon,
     required this.selected,
     required this.color,
@@ -798,6 +824,7 @@ class _StatusChoiceButton extends StatelessWidget {
   });
 
   final String label;
+  final String? shortLabel;
   final IconData icon;
   final bool selected;
   final Color color;
@@ -808,39 +835,48 @@ class _StatusChoiceButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Expanded(
-      child: Material(
-        color: selected ? container : scheme.surfaceContainerHighest.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          onTap: onTap,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: Material(
+          color: selected
+              ? container
+              : scheme.surfaceContainerHighest.withValues(alpha: 0.45),
           borderRadius: BorderRadius.circular(12),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: selected ? color : Colors.transparent,
-                width: 1.4,
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 16,
-                  color: selected ? color : scheme.onSurfaceVariant,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 2),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: selected ? color : Colors.transparent,
+                  width: 1.5,
                 ),
-                const SizedBox(width: 4),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    icon,
+                    size: 18,
                     color: selected ? color : scheme.onSurfaceVariant,
                   ),
-                ),
-              ],
+                  const SizedBox(height: 3),
+                  Text(
+                    shortLabel ?? label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                      color: selected ? color : scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

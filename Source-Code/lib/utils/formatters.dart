@@ -44,31 +44,40 @@ abstract final class SafetyFormatters {
   ) {
     final applicable = results
         .where(
-          (r) => r.status == CheckStatus.pass || r.status == CheckStatus.issue,
+          (r) =>
+              r.status == CheckStatus.pass ||
+              r.status == CheckStatus.needsRepair ||
+              r.status == CheckStatus.issue,
         )
         .toList();
     if (applicable.isEmpty) {
       return (scorePercent: 100, verdict: InspectionVerdict.monitor);
     }
 
-    final passed = applicable
-        .where((r) => r.status == CheckStatus.pass)
-        .length;
-    final score = ((passed / applicable.length) * 100).round();
+    var earned = 0.0;
+    for (final item in applicable) {
+      if (item.status == CheckStatus.pass) {
+        earned += 1.0;
+      } else if (item.status == CheckStatus.needsRepair) {
+        earned += 0.5;
+      }
+    }
+    final score = ((earned / applicable.length) * 100).round();
     final hasCriticalIssue = applicable.any(
-      (r) =>
-          r.status == CheckStatus.issue &&
-          r.severity == SafetySeverity.critical,
+      (r) => r.status.isFlagged && r.severity == SafetySeverity.critical,
+    );
+    final hasDamaged = applicable.any((r) => r.status == CheckStatus.issue);
+    final hasNeedsRepair = applicable.any(
+      (r) => r.status == CheckStatus.needsRepair,
     );
     final hasHighIssue = applicable.any(
-      (r) =>
-          r.status == CheckStatus.issue && r.severity == SafetySeverity.high,
+      (r) => r.status.isFlagged && r.severity == SafetySeverity.high,
     );
 
     final InspectionVerdict verdict;
     if (hasCriticalIssue || score < 70) {
       verdict = InspectionVerdict.actionNeeded;
-    } else if (hasHighIssue || score < 92) {
+    } else if (hasHighIssue || hasDamaged || hasNeedsRepair || score < 92) {
       verdict = InspectionVerdict.monitor;
     } else {
       verdict = InspectionVerdict.safe;

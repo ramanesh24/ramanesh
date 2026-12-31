@@ -402,4 +402,38 @@ void main() {
       expect(find.text('Spinners & merry-go-rounds balanced'), findsOneWidget);
     },
   );
+
+  testWidgets('Checklist lets users mark Safe, Needs Repair, or Damaged', (
+    tester,
+  ) async {
+    final store = await buildStore();
+    await tester.pumpWidget(
+      PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Inspection'));
+    await tester.pumpAndSettle();
+
+    final inspectScroll = find.descendant(
+      of: find.byType(InspectScreen),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('S-hooks & shackles closed'),
+      250,
+      scrollable: inspectScroll.first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Safe'), findsWidgets);
+    expect(find.text('Repair'), findsWidgets);
+    expect(find.text('Damaged'), findsWidgets);
+
+    await tester.tap(find.text('Repair').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Needs Repair'), findsWidgets);
+    expect(find.text('Hazard severity'), findsOneWidget);
+  });
 }

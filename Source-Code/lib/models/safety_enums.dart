@@ -21,15 +21,21 @@ enum SafetySeverity {
 
 enum CheckStatus {
   pending('Unchecked'),
-  pass('Pass'),
-  issue('Issue'),
+  pass('Safe'),
+  needsRepair('Needs Repair'),
+  issue('Damaged'),
   na('N/A');
 
   const CheckStatus(this.label);
 
   final String label;
 
+  bool get isFlagged =>
+      this == CheckStatus.needsRepair || this == CheckStatus.issue;
+
   static CheckStatus fromName(String? value) {
+    if (value == 'safe') return CheckStatus.pass;
+    if (value == 'damaged') return CheckStatus.issue;
     return CheckStatus.values.firstWhere(
       (item) => item.name == value,
       orElse: () => CheckStatus.pending,

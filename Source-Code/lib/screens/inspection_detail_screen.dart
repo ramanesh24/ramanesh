@@ -118,22 +118,31 @@ class InspectionDetailScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: _SummaryPill(
-                  label: 'Passed',
-                  value: '${record.passCount}',
+                  label: 'Safe',
+                  value: '${record.safeCount}',
                   color: palette.safe,
                   container: palette.safeContainer,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Expanded(
                 child: _SummaryPill(
-                  label: 'Issues',
-                  value: '${record.issueCount}',
+                  label: 'Repair',
+                  value: '${record.needsRepairCount}',
+                  color: palette.medium,
+                  container: palette.mediumContainer,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: _SummaryPill(
+                  label: 'Damaged',
+                  value: '${record.damagedCount}',
                   color: palette.critical,
                   container: palette.criticalContainer,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Expanded(
                 child: _SummaryPill(
                   label: 'N/A',
@@ -184,6 +193,11 @@ class InspectionDetailScreen extends StatelessWidget {
                 Icons.check_circle_rounded,
                 palette.safe,
                 palette.safeContainer,
+              ),
+              CheckStatus.needsRepair => (
+                Icons.build_circle_rounded,
+                palette.medium,
+                palette.mediumContainer,
               ),
               CheckStatus.issue => (
                 Icons.error_rounded,
@@ -240,11 +254,22 @@ class InspectionDetailScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          if (item.status == CheckStatus.issue)
-                            SeverityBadge(
-                              severity: item.severity,
-                              compact: true,
-                            ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              ConditionStatusBadge(
+                                status: item.status,
+                                compact: true,
+                              ),
+                              if (item.status.isFlagged) ...[
+                                const SizedBox(height: 4),
+                                SeverityBadge(
+                                  severity: item.severity,
+                                  compact: true,
+                                ),
+                              ],
+                            ],
+                          ),
                         ],
                       ),
                       if (item.note.isNotEmpty) ...[
