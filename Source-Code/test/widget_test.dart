@@ -653,7 +653,12 @@ void main() {
 
       await tester.tap(find.text('Reports'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('History (2)'));
+      expect(find.text('Damaged'), findsWidgets);
+      expect(find.text('Inspections'), findsOneWidget);
+      expect(find.text('Requests'), findsOneWidget);
+      expect(find.text('Completed'), findsOneWidget);
+
+      await tester.tap(find.text('Inspections'));
       await tester.pumpAndSettle();
 
       expect(find.text('Maple Grove Park'), findsOneWidget);
@@ -669,4 +674,25 @@ void main() {
       expect(find.text('Maple Grove Park'), findsNothing);
     },
   );
+
+  testWidgets('Reports Completed tab displays resolved repairs', (
+    tester,
+  ) async {
+    final store = await buildStore();
+    await tester.pumpWidget(
+      PlaygroundLensApp(store: store, showSplash: false, showWelcome: false),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Reports'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Completed'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Missing bolt cover on climber deck'), findsOneWidget);
+    expect(
+      find.text('Resolution: New cap installed and torque verified.'),
+      findsOneWidget,
+    );
+  });
 }
