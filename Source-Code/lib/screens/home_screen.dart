@@ -224,38 +224,154 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Safety dashboard',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '${store.playgrounds.length} site${store.playgrounds.length == 1 ? '' : 's'}',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: scheme.onPrimaryContainer,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
                 child: MetricTile(
-                  label: 'Playgrounds',
-                  value: '${store.playgrounds.length}',
-                  icon: Icons.park_outlined,
+                  label: 'Total Inspections',
+                  value: '${store.totalInspectionCount}',
+                  subtitle: 'Reports logged',
+                  icon: Icons.fact_check_outlined,
                   accent: scheme.primary,
-                  onTap: onOpenPlaygrounds,
+                  onTap: onStartInspection,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: MetricTile(
-                  label: 'Open Hazards',
-                  value: '$openCount',
-                  icon: Icons.report_problem_outlined,
-                  accent: openCount > 0 ? palette.critical : palette.safe,
+                  label: 'Damaged Equipment',
+                  value: '${store.damagedEquipmentCount}',
+                  subtitle: 'Affected zones',
+                  icon: Icons.construction_rounded,
+                  accent: store.damagedEquipmentCount > 0
+                      ? palette.high
+                      : palette.safe,
                   onTap: onOpenHazards,
                 ),
               ),
-              const SizedBox(width: 10),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
               Expanded(
                 child: MetricTile(
-                  label: 'Inspections',
-                  value: '${store.inspections.length}',
-                  icon: Icons.assignment_turned_in_outlined,
-                  accent: palette.infoAccent,
+                  label: 'Pending Repairs',
+                  value: '${store.pendingRepairCount}',
+                  subtitle: 'Awaiting action',
+                  icon: Icons.pending_actions_rounded,
+                  accent: store.pendingRepairCount > 0
+                      ? palette.critical
+                      : palette.safe,
+                  onTap: onOpenHazards,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: MetricTile(
+                  label: 'Completed Repairs',
+                  value: '${store.completedRepairCount}',
+                  subtitle: 'Fixed & verified',
+                  icon: Icons.task_alt_rounded,
+                  accent: palette.safe,
+                  onTap: onOpenHazards,
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.handyman_outlined,
+                        size: 18,
+                        color: scheme.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Repair progress',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: palette.safeContainer,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          '${(store.repairCompletionRate * 100).round()}% done',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: palette.safe,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: store.repairCompletionRate,
+                      minHeight: 8,
+                      color: palette.safe,
+                      backgroundColor: scheme.primaryContainer.withValues(
+                        alpha: 0.65,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${store.completedRepairCount} completed · ${store.pendingRepairCount} pending across ${store.playgrounds.length} playground${store.playgrounds.length == 1 ? '' : 's'}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 22),
           Row(

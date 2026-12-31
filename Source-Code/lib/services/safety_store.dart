@@ -69,6 +69,23 @@ class SafetyStore extends ChangeNotifier {
   int get resolvedHazardCount =>
       _hazards.where((h) => h.status == HazardStatus.resolved).length;
 
+  int get totalInspectionCount => _inspections.length;
+
+  /// Unique equipment zones (playground + category) with active open hazards.
+  int get damagedEquipmentCount => openHazards
+      .map((h) => '${h.playgroundId}:${h.category.name}')
+      .toSet()
+      .length;
+
+  int get pendingRepairCount => openHazardCount;
+  int get completedRepairCount => resolvedHazardCount;
+
+  double get repairCompletionRate {
+    final total = pendingRepairCount + completedRepairCount;
+    if (total == 0) return 1.0;
+    return completedRepairCount / total;
+  }
+
   int get averageSafetyScore {
     if (_inspections.isEmpty) return 100;
     final total = _inspections.fold<int>(0, (sum, r) => sum + r.scorePercent);

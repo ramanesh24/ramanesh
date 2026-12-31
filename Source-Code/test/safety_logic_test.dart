@@ -169,6 +169,22 @@ void main() {
       );
     });
 
+    test('Dashboard KPIs track inspections, damaged equipment, and repairs', () async {
+      final prefs = await SharedPreferences.getInstance();
+      final store = await SafetyStore.createWithPrefs(prefs);
+
+      expect(store.totalInspectionCount, 2);
+      expect(store.damagedEquipmentCount, 3);
+      expect(store.pendingRepairCount, 3);
+      expect(store.completedRepairCount, 1);
+      expect(store.repairCompletionRate, closeTo(0.25, 0.001));
+
+      store.resolveHazard(store.openHazards.first.id, resolutionNote: 'Fixed');
+      expect(store.pendingRepairCount, 2);
+      expect(store.completedRepairCount, 2);
+      expect(store.repairCompletionRate, closeTo(0.5, 0.001));
+    });
+
     test('LocalDatabase recovers from corrupt JSON by reseeding', () async {
       SharedPreferences.setMockInitialValues({
         LocalDatabase.storageKey: '{not valid json',

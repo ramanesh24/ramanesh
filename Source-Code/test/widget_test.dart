@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:playgroundlens/app.dart';
+import 'package:playgroundlens/screens/home_screen.dart';
 import 'package:playgroundlens/screens/inspect_screen.dart';
 import 'package:playgroundlens/screens/registration_screen.dart';
 import 'package:playgroundlens/services/safety_store.dart';
@@ -175,12 +176,45 @@ void main() {
 
     expect(find.text('PlaygroundLens'), findsOneWidget);
     expect(find.text('Start Equipment Inspection'), findsOneWidget);
+
+    final homeScroll = find.descendant(
+      of: find.byType(HomeScreen),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Total Inspections'),
+      150,
+      scrollable: homeScroll.first,
+    );
+    expect(find.text('Total Inspections'), findsOneWidget);
+    expect(find.text('Damaged Equipment'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Pending Repairs'),
+      150,
+      scrollable: homeScroll.first,
+    );
+    expect(find.text('Pending Repairs'), findsOneWidget);
+    expect(find.text('Completed Repairs'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Repair progress'),
+      150,
+      scrollable: homeScroll.first,
+    );
+    expect(find.text('Repair progress'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Needs attention'),
+      150,
+      scrollable: homeScroll.first,
+    );
     expect(find.text('Needs attention'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Recent inspections'),
-      300,
-      scrollable: find.byType(Scrollable).first,
+      150,
+      scrollable: homeScroll.first,
     );
     expect(find.text('Recent inspections'), findsOneWidget);
   });
