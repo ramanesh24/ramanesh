@@ -32,7 +32,7 @@ class _RepairRequestScreenState extends State<RepairRequestScreen> {
 
   PlaygroundSite? _selectedSite;
   EquipmentCategory _category = EquipmentCategory.swings;
-  SafetySeverity _priority = SafetySeverity.high;
+  RepairPriority _priority = RepairPriority.high;
   final List<String> _uploadedPhotos = [];
 
   @override
@@ -122,7 +122,7 @@ class _RepairRequestScreenState extends State<RepairRequestScreen> {
       title: 'Repair Request: $equipmentName',
       description: description,
       safetyObservations: _notesController.text.trim(),
-      severity: _priority,
+      severity: _priority.toSeverity,
       photoPath: primaryPhoto,
       extraPhotoPaths: extraPhotos,
     );
@@ -352,16 +352,60 @@ class _RepairRequestScreenState extends State<RepairRequestScreen> {
                       ),
                       const SizedBox(height: 8),
                       Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: SafetySeverity.values.map((sev) {
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: RepairPriority.values.map((priority) {
+                          final selected = _priority == priority;
+                          final (fg, bg) = switch (priority) {
+                            RepairPriority.low => (
+                              palette.safe,
+                              palette.safeContainer,
+                            ),
+                            RepairPriority.medium => (
+                              palette.medium,
+                              palette.mediumContainer,
+                            ),
+                            RepairPriority.high => (
+                              palette.high,
+                              palette.highContainer,
+                            ),
+                            RepairPriority.urgent => (
+                              palette.critical,
+                              palette.criticalContainer,
+                            ),
+                          };
                           return ChoiceChip(
-                            label: Text(sev.label),
-                            selected: _priority == sev,
+                            label: Text(priority.label),
+                            selected: selected,
+                            selectedColor: bg,
+                            checkmarkColor: fg,
+                            side: BorderSide(
+                              color: selected ? fg : palette.subtleBorder,
+                              width: selected ? 1.4 : 1,
+                            ),
+                            labelStyle: TextStyle(
+                              color: selected ? fg : scheme.onSurface,
+                              fontWeight: selected
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                            ),
                             visualDensity: VisualDensity.compact,
-                            onSelected: (_) => setState(() => _priority = sev),
+                            onSelected: (_) =>
+                                setState(() => _priority = priority),
                           );
                         }).toList(),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${_priority.label}: ${_priority.guidance}',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: _priority == RepairPriority.urgent
+                              ? palette.critical
+                              : scheme.onSurfaceVariant,
+                          fontWeight: _priority == RepairPriority.urgent
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
                       ),
                       const SizedBox(height: 14),
                       TextFormField(

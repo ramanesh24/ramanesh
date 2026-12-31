@@ -19,6 +19,33 @@ enum SafetySeverity {
   }
 }
 
+enum RepairPriority {
+  low('Low', 'Routine maintenance'),
+  medium('Medium', 'Schedule this week'),
+  high('High', 'Repair within 48 hrs'),
+  urgent('Urgent', 'Immediate safety risk — restrict use');
+
+  const RepairPriority(this.label, this.guidance);
+
+  final String label;
+  final String guidance;
+
+  SafetySeverity get toSeverity => switch (this) {
+    RepairPriority.low => SafetySeverity.low,
+    RepairPriority.medium => SafetySeverity.medium,
+    RepairPriority.high => SafetySeverity.high,
+    RepairPriority.urgent => SafetySeverity.critical,
+  };
+
+  static RepairPriority fromSeverity(SafetySeverity severity) =>
+      switch (severity) {
+        SafetySeverity.low => RepairPriority.low,
+        SafetySeverity.medium => RepairPriority.medium,
+        SafetySeverity.high => RepairPriority.high,
+        SafetySeverity.critical => RepairPriority.urgent,
+      };
+}
+
 enum CheckStatus {
   pending('Unchecked'),
   pass('Safe'),

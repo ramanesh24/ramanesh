@@ -248,6 +248,9 @@ class _HazardsScreenState extends State<HazardsScreen> {
                               SeverityBadge(
                                 severity: hazard.severity,
                                 compact: true,
+                                labelOverride: hazard.isRepairRequest
+                                    ? hazard.repairPriority.label
+                                    : null,
                               ),
                               const SizedBox(width: 8),
                               Container(

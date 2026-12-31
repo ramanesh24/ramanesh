@@ -42,6 +42,9 @@ class HazardReport {
     ...extraPhotoPaths,
   ];
 
+  bool get isRepairRequest => title.startsWith('Repair Request:');
+  RepairPriority get repairPriority => RepairPriority.fromSeverity(severity);
+
   HazardReport copyWith({
     String? equipmentName,
     HazardStatus? status,

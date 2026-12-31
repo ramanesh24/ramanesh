@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:playgroundlens/app.dart';
+import 'package:playgroundlens/models/models.dart';
 import 'package:playgroundlens/screens/damage_description_screen.dart';
 import 'package:playgroundlens/screens/home_screen.dart';
 import 'package:playgroundlens/screens/inspect_screen.dart';
@@ -592,6 +593,30 @@ void main() {
         matching: find.byType(Scrollable),
       );
       await tester.scrollUntilVisible(
+        find.text('Repair priority'),
+        200,
+        scrollable: scroll.first,
+      );
+      expect(find.text('Low'), findsOneWidget);
+      expect(find.text('Medium'), findsOneWidget);
+      expect(find.text('High'), findsOneWidget);
+      expect(find.text('Urgent'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Urgent'),
+        200,
+        scrollable: scroll.first,
+      );
+      await tester.ensureVisible(find.text('Urgent'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Urgent'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Urgent: Immediate safety risk — restrict use'),
+        findsOneWidget,
+      );
+
+      await tester.scrollUntilVisible(
         find.text('3. Uploaded photos'),
         250,
         scrollable: scroll.first,
@@ -609,12 +634,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(store.pendingRepairCount, initialPending + 1);
-      expect(
-        store.openHazards.any(
-          (h) => h.title == 'Repair Request: West Bay Belt Swing',
-        ),
-        isTrue,
+      final ticket = store.openHazards.firstWhere(
+        (h) => h.title == 'Repair Request: West Bay Belt Swing',
       );
+      expect(ticket.repairPriority.label, 'Urgent');
+      expect(ticket.severity, SafetySeverity.critical);
     },
   );
 }

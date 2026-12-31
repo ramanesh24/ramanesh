@@ -54,10 +54,11 @@ abstract final class ReportService {
     }
 
     for (final h in openHazards) {
+      final tag = h.isRepairRequest
+          ? '${h.repairPriority.label.toUpperCase()} PRIORITY'
+          : h.severity.label.toUpperCase();
       buffer
-        ..writeln(
-          '- [${h.severity.label.toUpperCase()}] ${h.title} (${h.playgroundName})',
-        )
+        ..writeln('- [$tag] ${h.title} (${h.playgroundName})')
         ..writeln(
           '  Category: ${h.category.label}${h.equipmentName.isNotEmpty ? ' | Equipment: ${h.equipmentName}' : ''} | Reported: ${SafetyFormatters.shortDate(h.reportedAt)}',
         );

@@ -150,10 +150,16 @@ class _LensShieldPainter extends CustomPainter {
 }
 
 class SeverityBadge extends StatelessWidget {
-  const SeverityBadge({super.key, required this.severity, this.compact = false});
+  const SeverityBadge({
+    super.key,
+    required this.severity,
+    this.compact = false,
+    this.labelOverride,
+  });
 
   final SafetySeverity severity;
   final bool compact;
+  final String? labelOverride;
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +202,7 @@ class SeverityBadge extends StatelessWidget {
           Icon(icon, size: compact ? 13 : 14, color: fg),
           const SizedBox(width: 4),
           Text(
-            severity.label,
+            labelOverride ?? severity.label,
             style: TextStyle(
               color: fg,
               fontSize: compact ? 11 : 12,
